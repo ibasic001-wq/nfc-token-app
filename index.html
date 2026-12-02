@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TapReview</title>
+<meta name="theme-color" content="#0e1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TapAdmin">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;800&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--line:#e3e8ef;--txt:#152033;--mut:#62708a;--pri:#0e1a33;--acc:#0f8b8d;--bad:#b42318;--warn:#92400e;--ok:#166534;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Segoe UI,Roboto,sans-serif;color:var(--txt);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+/* ---------- admin ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;justify-content:space-between}
+.top h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
+.top .sub{font-size:12px;opacity:.7}
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi b{display:block;font-size:26px;color:var(--pri);line-height:1.1}
+.kpi span{font-size:12px;color:var(--mut)}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--txt)}
+input[type=color]{padding:2px;height:44px}
+input[type=checkbox]{width:auto}
+textarea{min-height:80px}
+a.btn{text-decoration:none;display:inline-block}
+.az{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.az button{min-width:34px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font-weight:600;color:var(--pri)}.az button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--acc);color:#fff;font-weight:600}
+.btn.s{background:#fff;color:var(--pri);border:1px solid var(--line);font-weight:500}
+.btn.d{background:#fff;color:var(--bad);border:1px solid #f1c3bf;font-weight:500}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.list .it b{display:block}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#e6f4f4;color:#0b5f61;white-space:nowrap}
+.tag.w{background:#fef3c7;color:var(--warn)}.tag.gr{background:#eef1f5;color:var(--mut)}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1px}
+.note{font-size:13px;background:#eef6ff;border:1px solid #cfe3fb;border-radius:10px;padding:10px;margin:10px 0}
+.note.w{background:#fff7e6;border-color:#f3d48a}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;background:none;border:0;padding:10px 2px 9px;font-size:11px;color:var(--mut)}
+nav.tabs button.on{color:var(--acc);font-weight:600}
+nav.tabs svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+.seg{display:flex;background:#eef1f5;border-radius:10px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--mut);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--pri);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;text-align:left}
+.mode.on{border-color:var(--acc);background:#f0fafa}
+.mode b{display:block;font-size:14px}.mode span{font-size:12px;color:var(--mut)}
+.phone{width:100%;max-width:330px;margin:4px auto 0;border:10px solid #111;border-radius:38px;overflow:hidden;height:600px;background:#000}
+.phone .g{height:100%;overflow:auto}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);background:#0e1a33;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--pri)}
+.login .card{width:100%;max-width:380px;padding:22px}
+.logo-mark{width:46px;height:46px;border-radius:12px;background:var(--acc);display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+.link{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px}
+/* ---------- gost ---------- */
+.g{--b:#14264a;--a:#c9a227;--gbg:#0d0d0f;--gcard:#17181c;--gtxt:#f5f5f7;--gmut:#a3a7b0;--gline:rgba(255,255,255,.09);min-height:100vh;background:var(--gbg);color:var(--gtxt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif}
+.g.light{--gbg:#f6f6f4;--gcard:#fff;--gtxt:#16181d;--gmut:#6b7280;--gline:rgba(0,0,0,.08)}
+.g.brand{--gbg:var(--b);--gcard:rgba(255,255,255,.08);--gtxt:#fff;--gmut:rgba(255,255,255,.72);--gline:rgba(255,255,255,.14)}
+.g-in{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 34px)}
+.g-head{text-align:center;margin-bottom:26px}
+.g-logo{width:96px;height:96px;border-radius:24px;object-fit:contain;background:#fff;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin:0 auto 16px;display:block}
+.g-mono{width:96px;height:96px;border-radius:24px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#fff;background:var(--b);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.g.brand .g-mono{background:rgba(255,255,255,.14)}
+.g-name{font-size:26px;font-weight:700;letter-spacing:-.3px;margin:0}
+.g-city{color:var(--gmut);font-size:14px;margin-top:2px}
+.g-hl{font-size:17px;margin:14px 0 0;color:var(--gtxt);opacity:.92}
+.g-sl{color:var(--gmut);font-size:14px;margin-top:4px}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:17px 18px;font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
+.g-pri{background:var(--a);color:#111;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.g-sec{background:var(--gcard);color:var(--gtxt);border:1px solid var(--gline);margin-top:10px}
+.g-sec svg,.g-pri svg{width:20px;height:20px}
+.g-sec-t{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gmut);margin:28px 0 10px}
+.g-card{background:var(--gcard);border:1px solid var(--gline);border-radius:18px;padding:16px;margin-bottom:10px}
+.g-card h3{margin:0 0 4px;font-size:17px}
+.g-card p{margin:0;color:var(--gmut);font-size:14px;white-space:pre-line}
+.g-badge{display:inline-block;font-size:11px;font-weight:600;color:#111;background:var(--a);border-radius:99px;padding:3px 9px;margin-bottom:8px}
+.g-mi{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--gline)}
+.g-mi:first-of-type{border-top:0}
+.g-mi small{display:block;color:var(--gmut);font-size:13px}
+.g-price{font-weight:600;white-space:nowrap}
+.g-foot{text-align:center;color:var(--gmut);font-size:12px;margin-top:34px;display:flex;gap:18px;justify-content:center}
+.g-foot a{color:var(--gmut)}
+.g-vc{text-align:center}
+.g.f-elegant .g-name,.g.f-elegant .g-card h3,.g.f-elegant .g-hl{font-family:"Playfair Display",Georgia,serif;letter-spacing:0}
+.g.f-modern{font-family:Montserrat,system-ui,sans-serif}.g.f-soft{font-family:Nunito,system-ui,sans-serif}
+.g.sh-square .g-btn,.g.sh-square .g-card,.g.sh-square .g-logo,.g.sh-square .g-mono{border-radius:6px}
+.g.sh-pill .g-btn{border-radius:99px}
+.g-cover{height:190px;background:var(--b) center/cover no-repeat;position:relative}
+.g-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 40%,var(--gbg))}
+.g-cover+.g-in{padding-top:0;margin-top:-58px;position:relative;z-index:1}
+.g-wifi{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.g-wifi code{font-size:16px;font-weight:600;font-family:inherit}
+.g-mini{border:1px solid var(--gline);background:none;color:var(--gtxt);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+.g-vc .n{font-size:24px;font-weight:700}
+.g-vc .t{color:var(--gmut)}
+
+/* ===== premium sloj ===== */
+.top{background:linear-gradient(135deg,#0b1530 0%,#14305a 100%)}
+.top h1{font-size:20px;letter-spacing:-.2px}
+.card{border-color:#e8ecf2;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.05)}
+.kpi{position:relative;overflow:hidden;border-color:#e8ecf2;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.05)}
+.kpi:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#0f8b8d,#c9a227)}
+.kpi b{font-size:28px;letter-spacing:-.5px}
+.btn{box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:scale(.97)}
+.btn:not(.s):not(.d){background:linear-gradient(180deg,#14a3a6,#0f8b8d)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0f8b8d;box-shadow:0 0 0 3px rgba(15,139,141,.15)}
+nav.tabs button svg{transition:background .15s}
+nav.tabs button.on svg{background:#e3f4f4;border-radius:10px;padding:3px 0;width:46px;height:28px}
+.av{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;flex:none;object-fit:cover;background:#fff}
+.it-l{display:flex;gap:12px;align-items:center;min-width:0}
+.hero{display:flex;gap:14px;align-items:center}
+.hero .av{width:56px;height:56px;border-radius:16px;font-size:22px;box-shadow:0 6px 16px rgba(16,24,40,.15)}
+.seg button{transition:background .15s,color .15s}
+/* gost */
+.g{background:radial-gradient(130% 55% at 50% -8%,color-mix(in srgb,var(--b) 70%,transparent) 0%,transparent 62%),var(--gbg)}
+.g.light{background:radial-gradient(130% 50% at 50% -8%,color-mix(in srgb,var(--b) 22%,transparent) 0%,transparent 60%),var(--gbg)}
+.g.brand{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 88%,#fff) 0%,var(--b) 40%,color-mix(in srgb,var(--b) 70%,#000) 100%)}
+.g-logo,.g-mono{box-shadow:0 0 0 4px var(--gbg),0 0 0 6px color-mix(in srgb,var(--a) 75%,transparent),0 18px 40px rgba(0,0,0,.35)}
+.g.brand .g-logo,.g.brand .g-mono{box-shadow:0 0 0 3px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.3)}
+.g-name{font-size:28px}
+.g-pri{position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 80%,#fff) 0%,var(--a) 55%,color-mix(in srgb,var(--a) 88%,#000) 100%);box-shadow:0 10px 28px color-mix(in srgb,var(--a) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s}
+.g-pri:active{transform:scale(.98)}
+.g-sec{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .12s}
+.g-sec:active{transform:scale(.98)}
+.g-card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.12)}
+.g.light .g-card,.g.light .g-sec{box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+.g-offer{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 16%,var(--gcard)) 0%,var(--gcard) 60%)}
+.g-sec-t{display:flex;align-items:center;gap:12px}
+.g-sec-t:after{content:"";flex:1;height:1px;background:var(--gline)}
+.g-mi{align-items:baseline}
+.g-mi>div:first-child{flex:1;display:flex;flex-direction:column}
+.g-dots{flex:1;border-bottom:1px dotted var(--gline);margin:0 4px;transform:translateY(-4px);min-width:16px}
+.g-foot{opacity:.85}
+@media (prefers-reduced-motion:no-preference){
+ .g-head>*,.g-in>.g-btn,.g-in>.g-card,.g-in>.g-sec-t,.g-in>details{animation:gUp .55s cubic-bezier(.2,.7,.2,1) both}
+ .g-head>*:nth-child(2){animation-delay:.06s}.g-head>*:nth-child(3){animation-delay:.1s}.g-head>*:nth-child(4){animation-delay:.14s}.g-head>*:nth-child(5){animation-delay:.18s}
+ .g-in>.g-btn{animation-delay:.22s}.g-in>.g-sec-t,.g-in>.g-card,.g-in>details{animation-delay:.3s}
+ .g-pri:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:gShine 4.5s ease-in-out 1.2s infinite}
+}
+@keyframes gUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes gShine{0%{left:-60%}30%,100%{left:130%}}
+@media(min-width:900px){main{max-width:880px}.kpis{grid-template-columns:repeat(4,1fr)}nav.tabs{left:50%;right:auto;width:560px;transform:translateX(-50%);border:1px solid var(--line);border-radius:16px;bottom:12px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+var SUPA_URL='https://pijxpjpkpdgevejjhlzd.supabase.co';
+var SUPA_KEY='sb_publishable__kQ94UZ7nD54CnHfpqCzXw_QzsYLFG2';
+var TOKEN_BASE=SUPA_URL+'/functions/v1/t/';
+var sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+var root=document.getElementById('root');
+var Q=new URLSearchParams(location.search);
+
+var MODES=[
+  ['review','Samo recenzija','Gost odmah ide na Google recenziju'],
+  ['review_offer','Recenzija + ponuda','Stranica firme s gumbom i ponudom'],
+  ['hub','Sve','Recenzija, ponuda, jelovnik, kontakt'],
+  ['menu','Jelovnik','Stranica s jelovnikom'],
+  ['offer','Ponuda','Samo aktualna ponuda'],
+  ['vcard','Vizitka','Kontakt s gumbom Spremi']
+];
+function modeName(m){for(var i=0;i<MODES.length;i++)if(MODES[i][0]===m)return MODES[i][1];return m}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeUrl(u){u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2600)}
+function $(id){return document.getElementById(id)}
+function val(id){var e=$(id);return e?e.value.trim():''}
+function newId(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='';var a=new Uint32Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)r+=c[a[i]%c.length];return r}
+function money(n){return n==null||n===''?'':Number(n).toFixed(2).replace('.',',')+' €'}
+function hex(c,d){return /^#[0-9a-fA-F]{6}$/.test(c||'')?c:d}
+
+var IC={
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M5 10h4V4M15 4c-1.5 2-1.5 6 0 8v8"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5"/></svg>',
+  nfc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 8.5a5 5 0 010 7M11.5 6a8.5 8.5 0 010 12M15 3.5a12 12 0 010 17"/></svg>',
+  cog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>'
+};
+
+/* ====================== GOST ====================== */
+var LANG=/^(hr|bs|sr|sh)/i.test(navigator.language||'hr')?'hr':'en';
+var TX={hr:{offer:'Aktualna ponuda',badge:'Ponuda',until:'Vrijedi do',menuSoon:'Jelovnik uskoro.',noOffer:'Trenutno nema aktivne ponude.',seeMenu:'Pogledaj jelovnik',call:'Nazovite nas',save:'Spremi kontakt',web:'Web stranica',hours:'Radno vrijeme',wifi:'Wi-Fi',pass:'Lozinka',copy:'Kopiraj',copied:'Kopirano',review:'Ocijenite nas na Googleu',vcNone:'Vizitka još nije postavljena.'},
+ en:{offer:'Current offer',badge:'Offer',until:'Valid until',menuSoon:'Menu coming soon.',noOffer:'No active offers right now.',seeMenu:'See the menu',call:'Call us',save:'Save contact',web:'Website',hours:'Opening hours',wifi:'Wi-Fi',pass:'Password',copy:'Copy',copied:'Copied',review:'Review us on Google',vcNone:'Business card not set up yet.'}};
+function tx(k){return TX[LANG][k]}
+function btnHref(b){var v=String(b.value||'').trim();if(b.type==='tel')return v?'tel:'+v.replace(/[^+0-9]/g,''):'';if(b.type==='wa'){var d=v.replace(/[^0-9]/g,'');return d?'https://wa.me/'+d:''}
+  if(b.type==='mail')return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'mailto:'+v:'';return safeUrl(v)}
+function copyTxt(t,el){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){if(el)el.textContent=tx('copied')})}
+function guestHTML(d){
+  var f=d.firm||{},m=d.mode,offers=d.offers||[],menu=d.menu||[],vc=d.vcard;
+  var theme=['dark','light','brand'].indexOf(f.theme)>=0?f.theme:'dark';
+  theme+=' f-'+(['system','elegant','modern','soft'].indexOf(f.font)>=0?f.font:'system')+' sh-'+(['round','square','pill'].indexOf(f.btn_shape)>=0?f.btn_shape:'round');
+  var en=LANG==='en',HL=(en&&f.headline_en)||f.headline,SL=(en&&f.subline_en)||f.subline,RL=(en&&f.review_label_en)||f.review_label||tx('review');
+  var cover=safeUrl(f.cover_url);
+  var st='--b:'+hex(f.brand_color,'#14264a')+';--a:'+hex(f.accent_color,'#c9a227');
+  var logo=safeUrl(f.logo_url);
+  var h='<div class="g '+theme+'" style="'+st+'">'+(cover?'<div class="g-cover" style="background-image:url(&quot;'+esc(cover)+'&quot;)"></div>':'')+'<div class="g-in">';
+  if(m!=='vcard'){
+    h+='<div class="g-head">'+(logo?'<img class="g-logo" src="'+esc(logo)+'" alt="">':'<div class="g-mono">'+esc((f.name||'?').charAt(0).toUpperCase())+'</div>')+
+       '<h1 class="g-name">'+esc(f.name||'')+'</h1>'+(f.city?'<div class="g-city">'+esc(f.city)+'</div>':'')+
+       (HL?'<div class="g-hl">'+esc(HL)+'</div>':'')+(SL?'<div class="g-sl">'+esc(SL)+'</div>':'')+'</div>';
+  }
+  var rev=safeUrl(f.review_url),revBtn=rev?'<a class="g-btn g-pri" href="'+esc(rev)+'" rel="noopener">'+IC.star+esc(RL)+'</a>':'';
+  function offersHTML(){if(!offers.length)return '';var x='<div class="g-sec-t">'+tx('offer')+'</div>';
+    offers.forEach(function(o){x+='<div class="g-card g-offer"><span class="g-badge">'+tx('badge')+'</span><h3>'+esc(o.title)+'</h3>'+(o.body?'<p>'+esc(o.body)+'</p>':'')+(o.valid_to?'<p style="margin-top:8px;font-size:12px">'+tx('until')+' '+esc(fmtDate(o.valid_to))+'</p>':'')+'</div>'});return x}
+  function menuHTML(){if(!menu.length)return '<div class="g-card"><p>'+tx('menuSoon')+'</p></div>';var cats={},order=[];
+    menu.forEach(function(i){if(!cats[i.category]){cats[i.category]=[];order.push(i.category)}cats[i.category].push(i)});
+    var x='';order.forEach(function(c){x+='<div class="g-sec-t">'+esc(c)+'</div><div class="g-card">';
+      cats[c].forEach(function(i){x+='<div class="g-mi"><div>'+esc(i.name)+(i.description?'<small>'+esc(i.description)+'</small>':'')+'</div><span class="g-dots"></span><div class="g-price">'+esc(money(i.price))+'</div></div>'});x+='</div>'});return x}
+  if(m==='review'||m==='review_offer'){h+=revBtn;if(m==='review_offer')h+=offersHTML()}
+  else if(m==='offer'){h+=offersHTML()||'<div class="g-card"><p>'+tx('noOffer')+'</p></div>'}
+  else if(m==='menu'){h+=menuHTML()}
+  else if(m==='vcard'&&vc){
+    h+='<div class="g-vc g-head">'+(logo?'<img class="g-logo" src="'+esc(logo)+'" alt="">':'<div class="g-mono">'+esc((vc.full_name||'?').charAt(0))+'</div>')+
+      '<div class="n">'+esc(vc.full_name)+'</div><div class="t">'+esc([vc.job_title,vc.company||f.name].filter(Boolean).join(' · '))+'</div></div>'+
+      '<button class="g-btn g-pri" onclick="saveVcf()">'+IC.user+tx('save')+'</button>'+
+      (vc.phone?'<a class="g-btn g-sec" href="tel:'+esc(vc.phone.replace(/[^+0-9]/g,''))+'">'+IC.phone+esc(vc.phone)+'</a>':'')+
+      (vc.email?'<a class="g-btn g-sec" href="mailto:'+esc(vc.email)+'">'+esc(vc.email)+'</a>':'')+
+      (safeUrl(vc.website)?'<a class="g-btn g-sec" href="'+esc(safeUrl(vc.website))+'" rel="noopener">'+tx('web')+'</a>':'')+
+      (safeUrl(vc.linkedin)?'<a class="g-btn g-sec" href="'+esc(safeUrl(vc.linkedin))+'" rel="noopener">LinkedIn</a>':'')+
+      (safeUrl(vc.instagram)?'<a class="g-btn g-sec" href="'+esc(safeUrl(vc.instagram))+'" rel="noopener">Instagram</a>':'');
+  }
+  else if(m==='vcard'){h+='<div class="g-card"><p>'+tx('vcNone')+'</p></div>'}
+  else { // hub
+    h+=revBtn+offersHTML();
+    if(f.show_menu_button&&menu.length)h+='<details class="g-card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;list-style:none">'+tx('seeMenu')+'</summary>'+menuHTML()+'</details>';
+    if(f.phone)h+='<a class="g-btn g-sec" href="tel:'+esc(String(f.phone).replace(/[^+0-9]/g,''))+'">'+IC.phone+tx('call')+'</a>';
+  }
+  if(m!=='review'&&m!=='vcard'){
+    (Array.isArray(f.buttons)?f.buttons:[]).slice(0,6).forEach(function(b){var hr=btnHref(b);if(hr&&b.label)h+='<a class="g-btn g-sec" href="'+esc(hr)+'" rel="noopener">'+esc(b.label)+'</a>'});
+    if(f.wifi_name)h+='<div class="g-sec-t">'+tx('wifi')+'</div><div class="g-card g-wifi"><div><h3>'+esc(f.wifi_name)+'</h3>'+(f.wifi_pass?'<p>'+tx('pass')+': <code>'+esc(f.wifi_pass)+'</code></p>':'')+'</div>'+(f.wifi_pass?'<button class="g-mini" onclick="copyTxt(this.getAttribute(\'data-p\'),this)" data-p="'+esc(f.wifi_pass)+'">'+tx('copy')+'</button>':'')+'</div>';
+    if(f.hours)h+='<div class="g-sec-t">'+tx('hours')+'</div><div class="g-card"><p>'+esc(f.hours)+'</p></div>';
+  }
+  var links=[];if(safeUrl(f.website))links.push('<a href="'+esc(safeUrl(f.website))+'" rel="noopener">Web</a>');if(safeUrl(f.instagram))links.push('<a href="'+esc(safeUrl(f.instagram))+'" rel="noopener">Instagram</a>');
+  if(links.length)h+='<div class="g-foot">'+links.join('')+'</div>';
+  return h+'</div></div>';
+}
+function fmtDate(s){var p=String(s).split('-');return p.length===3?(+p[2])+'.'+(+p[1])+'.'+p[0]+'.':s}
+var GUEST=null;
+function saveVcf(){var v=GUEST&&GUEST.vcard;if(!v)return;
+  function e(x){return String(x||'').replace(/[\\,;]/g,function(c){return'\\'+c}).replace(/\n/g,'\\n')}
+  var n=String(v.full_name||'').trim().split(/\s+/),last=n.length>1?n.pop():'',first=n.join(' ');
+  var L=['BEGIN:VCARD','VERSION:3.0','N:'+e(last)+';'+e(first)+';;;','FN:'+e(v.full_name)];
+  if(v.company||(GUEST.firm&&GUEST.firm.name))L.push('ORG:'+e(v.company||GUEST.firm.name));
+  if(v.job_title)L.push('TITLE:'+e(v.job_title));if(v.phone)L.push('TEL;TYPE=CELL:'+e(v.phone));if(v.email)L.push('EMAIL:'+e(v.email));
+  if(v.website)L.push('URL:'+e(v.website));if(v.address)L.push('ADR:;;'+e(v.address)+';;;;');L.push('END:VCARD');
+  var b=new Blob([L.join('\r\n')],{type:'text/vcard'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(v.full_name||'kontakt')+'.vcf';document.body.appendChild(a);a.click();a.remove();}
+
+async function showGuest(id){
+  root.innerHTML='<div class="g"><div class="g-in" style="text-align:center;padding-top:40vh;color:#888">Učitavanje…</div></div>';
+  var r=await sb.rpc('public_token',{p_id:id});
+  if(r.error){root.innerHTML='<div class="g"><div class="g-in"><div class="g-card"><p>Stranica trenutno nije dostupna. Pokušajte ponovo.</p></div></div></div>';return}
+  var d=r.data;
+  if(!d||!d.firm||Q.get('aktiviraj')){return showActivate(id,d)}
+  GUEST=d;document.title=(d.firm.name||'')+'';
+  root.innerHTML=guestHTML(d);
+}
+
+/* =================== AKTIVACIJA TOKENA DODIROM =================== */
+async function showActivate(id,d){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){return showLogin('Prijavi se kao administrator da spojiš token '+id+'.',function(){showActivate(id,d)})}
+  var adm=await sb.rpc('is_admin');
+  if(!adm.data){root.innerHTML='<div class="login"><div class="card"><h2>Token '+esc(id)+' nije aktiviran</h2><p class="mut">Ovaj račun nema administratorska prava.</p></div></div>';return}
+  var fr=await sb.from('firms').select('id,name,city').order('name');
+  var cur=await sb.from('tokens').select('*').eq('id',id).maybeSingle();
+  var t=cur.data||{id:id,mode:'review_offer',place:''};
+  var firms=fr.data||[];
+  var h='<div class="top"><div><h1>Spoji token</h1><div class="sub">ID '+esc(id)+'</div></div><button class="btn s" onclick="location.href=location.pathname">Admin</button></div><main>'+
+    '<div class="card"><h2>Kojoj firmi pripada?</h2><select id="af"><option value="">Odaberi firmu</option>';
+  firms.forEach(function(f){h+='<option value="'+f.id+'"'+(t.firm_id===f.id?' selected':'')+'>'+esc(f.name)+(f.city?' · '+esc(f.city):'')+'</option>'});
+  h+='<option value="__new">+ Nova firma…</option></select><div id="afn" class="hide"><label>Naziv nove firme</label><input id="afname"><label>Link na Google recenziju</label><input id="afrev" placeholder="https://g.page/r/…" inputmode="url"></div>'+
+    '<label>Mjesto u lokalu</label><input id="apl" value="'+esc(t.place||'')+'" placeholder="npr. Stol 4, Terasa, Šank"></div>'+
+    '<div class="card"><h2>Što se pokaže kad gost dodirne?</h2><div class="modes" id="amodes">'+modesHTML(t.mode)+'</div></div>'+
+    '<div class="err" id="aerr"></div><button class="btn w" id="asave" onclick="saveActivate(\''+esc(id)+'\')">Spoji token</button>'+
+    '<p class="mut" style="text-align:center;margin-top:12px">Nakon spremanja dodirni token drugim mobitelom za provjeru.</p></main>';
+  root.innerHTML=h;
+  $('af').onchange=function(){$('afn').classList.toggle('hide',this.value!=='__new')};
+}
+function modesHTML(sel){var h='';MODES.forEach(function(m){h+='<button type="button" class="mode'+(m[0]===sel?' on':'')+'" data-m="'+m[0]+'" onclick="pickMode(this)"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>'});return h}
+function pickMode(b){var p=b.parentNode;Array.prototype.forEach.call(p.children,function(x){x.classList.remove('on')});b.classList.add('on')}
+function selMode(boxId){var b=document.querySelector('#'+boxId+' .mode.on');return b?b.getAttribute('data-m'):'review'}
+async function saveActivate(id){
+  var e=$('aerr');e.textContent='';var firm=$('af').value,place=val('apl'),mode=selMode('amodes');
+  if(!firm){e.textContent='Odaberi firmu.';return}
+  $('asave').disabled=true;
+  try{
+    if(firm==='__new'){var n=val('afname'),rv=val('afrev');if(!n){throw new Error('Upiši naziv nove firme.')}
+      if(rv&&!safeUrl(rv))throw new Error('Link na recenziju mora počinjati s https://');
+      var ins=await sb.from('firms').insert({name:n,review_url:rv||null}).select('id').single();if(ins.error)throw ins.error;firm=ins.data.id}
+    var up=await sb.from('tokens').upsert({id:id,firm_id:firm,place:place||null,mode:mode,active:true});if(up.error)throw up.error;
+    root.innerHTML='<div class="login"><div class="card" style="text-align:center"><div class="logo-mark" style="margin:0 auto 12px">'+IC.nfc+'</div><h2>Token '+esc(id)+' je spojen</h2><p class="mut">'+esc(modeName(mode))+(place?' · '+esc(place):'')+'</p><p>Dodirni ga drugim mobitelom za provjeru.</p><button class="btn w" onclick="location.href=location.pathname">Otvori admin</button></div></div>';
+  }catch(err){e.textContent=err.message||'Spremanje nije uspjelo.';$('asave').disabled=false}
+}
+
+/* ====================== PRIJAVA ====================== */
+function showLogin(msg,after){
+  root.innerHTML='<div class="login"><div class="card"><div class="logo-mark">'+IC.nfc+'</div><h2 style="margin:0 0 4px">TapAdmin</h2><p class="mut" style="margin:0 0 8px">'+esc(msg||'Prijava za administratore.')+'</p>'+
+  '<label>E-mail</label><input id="le" type="email" autocomplete="email" inputmode="email"><label>Lozinka</label><input id="lp" type="password" autocomplete="current-password">'+
+  '<div class="err" id="lerr"></div><button class="btn w" id="lbtn" style="margin-top:12px">Prijava</button>'+
+  '<button class="btn s w" id="rbtn" style="margin-top:8px">Prvi put? Napravi račun</button></div></div>';
+  async function go(signup){var e=$('lerr');e.textContent='';var em=val('le'),pw=$('lp').value;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='Upiši ispravan e-mail.';return}
+    if(pw.length<8){e.textContent='Lozinka mora imati barem 8 znakova.';return}
+    var r=signup?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
+    if(r.error){e.textContent=signup?'Registracija nije uspjela: '+r.error.message:'Prijava nije uspjela. Provjeri e-mail i lozinku.';return}
+    if(signup&&!r.data.session){e.style.color='var(--ok)';e.textContent='Račun napravljen. Potvrdi e-mail (poruka u sandučiću), pa se prijavi.';return}
+    (after||boot)()}
+  $('lbtn').onclick=function(){go(false)};$('rbtn').onclick=function(){go(true)};
+}
+
+/* ====================== ADMIN ====================== */
+var S={tab:'pregled',firms:[],tokens:[],stats:{},reqs:[],firm:null,ftab:'pregled',q:''};
+var TABS=[['pregled','Pregled','home'],['firme','Klijenti','shop'],['tokeni','Tokeni','nfc'],['postavke','Postavke','cog']];
+async function boot(){
+  if(Q.get('t')){return showGuest(Q.get('t'))}
+  var s=await sb.auth.getSession();if(!s.data.session)return showLogin();
+  var adm=await sb.rpc('is_admin');
+  if(!adm.data){root.innerHTML='<div class="login"><div class="card"><h2>Čeka odobrenje</h2><p class="mut">Račun postoji, ali još nema administratorska prava. Admin ti ih dodjeljuje u bazi.</p><button class="btn s w" onclick="logout()">Odjava</button></div></div>';return}
+  await loadAll();render();
+}
+async function loadAll(){
+  var a=await Promise.all([sb.from('firms').select('*').order('name'),sb.from('tokens').select('*').order('created_at',{ascending:false}),sb.from('token_stats').select('*'),sb.from('requests').select('*').order('created_at',{ascending:false})]);
+  S.reqs=a[3].data||[];
+  S.firms=a[0].data||[];S.tokens=a[1].data||[];S.stats={};(a[2].data||[]).forEach(function(x){S.stats[x.token_id]=x});
+  if(S.firm){S.firm=S.firms.filter(function(f){return f.id===S.firm.id})[0]||null}
+}
+function firmName(id){var f=S.firms.filter(function(x){return x.id===id})[0];return f?f.name:'Nije spojen'}
+function render(){
+  var title={pregled:'Pregled',firme:S.firm?S.firm.name:'Klijenti',tokeni:'Tokeni',postavke:'Postavke'}[S.tab];
+  var h='<div class="top"><div><h1>'+esc(title)+'</h1><div class="sub">TapAdmin</div></div>'+(S.tab==='firme'&&S.firm?'<button class="btn s" onclick="S.firm=null;render()">Natrag</button>':'')+'</div><main id="view"></main><nav class="tabs">';
+  TABS.forEach(function(t){h+='<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+IC[t[2]]+t[1]+'</button>'});
+  root.innerHTML=h+'</nav>';
+  ({pregled:vPregled,firme:vFirme,tokeni:vTokeni,postavke:vPostavke})[S.tab]();
+}
+function go(t){S.tab=t;if(t!=='firme')S.firm=null;render();window.scrollTo(0,0)}
+function sum(k){var s=0;for(var i in S.stats)s+=Number(S.stats[i][k]||0);return s}
+
+function vPregled(){
+  var act=S.tokens.filter(function(t){return t.firm_id}).length,free=S.tokens.length-act;
+  var open=S.reqs.filter(function(r){return r.status!=='gotovo'});
+  var h='<div class="kpis"><div class="kpi"><b>'+S.firms.length+'</b><span>klijenata</span></div><div class="kpi"><b>'+act+'</b><span>spojenih tokena</span></div>'+
+    '<div class="kpi"><b>'+sum('taps_7d')+'</b><span>dodira u 7 dana</span></div><div class="kpi"><b>'+sum('taps_30d')+'</b><span>dodira u 30 dana</span></div></div>';
+  if(open.length)h+='<div class="card"><h2>Otvoreni zahtjevi ('+open.length+')</h2><div class="list">'+open.slice(0,8).map(reqRow).join('')+'</div></div>';
+  var top=S.tokens.filter(function(t){return t.firm_id}).sort(function(a,b){return (S.stats[b.id]||{}).taps_7d-(S.stats[a.id]||{}).taps_7d}).slice(0,6);
+  h+='<div class="card"><h2>Najaktivniji tokeni (7 dana)</h2>'+(top.length?'<div class="list">'+top.map(function(t){var s=S.stats[t.id]||{};return '<div class="it"><div><b>'+esc(firmName(t.firm_id))+'</b><span class="mut">'+esc(t.place||t.id)+' · '+esc(modeName(t.mode))+'</span></div><span class="tag">'+(s.taps_7d||0)+'</span></div>'}).join('')+'</div>':'<p class="mut">Još nema spojenih tokena.</p>')+'</div>';
+  var quiet=S.tokens.filter(function(t){var s=S.stats[t.id];return t.firm_id&&(!s||!s.last_tap||Date.now()-new Date(s.last_tap)>7*864e5)});
+  if(quiet.length)h+='<div class="card"><h2>Bez dodira 7+ dana</h2><div class="list">'+quiet.slice(0,8).map(function(t){return '<div class="it"><div><b>'+esc(firmName(t.firm_id))+'</b><span class="mut">'+esc(t.place||t.id)+'</span></div><span class="tag w">provjeri</span></div>'}).join('')+'</div></div>';
+  if(free)h+='<div class="note">'+free+' pripremljenih tokena čeka spajanje. Dodirni ih iPhoneom i spoji na licu mjesta.</div>';
+  h+='<button class="btn w" onclick="go(\'firme\');setTimeout(newFirm,0)">+ Novi klijent</button>';
+  $('view').innerHTML=h;
+}
+
+/* ---- firme ---- */
+function vFirme(){
+  if(S.firm)return vFirma();
+  $('view').innerHTML='<div class="row" style="margin-bottom:12px"><input id="cq" type="search" placeholder="Traži po imenu, firmi ili gradu" value="'+esc(S.q)+'" style="flex:1" autocomplete="off"><button class="btn" onclick="newFirm()" aria-label="Novi klijent">+</button></div>'+
+  '<div class="seg" id="srt" style="margin-bottom:8px"><button type="button" data-v="az" class="'+(S.sort!=='new'?'on':'')+'">A–Ž</button><button type="button" data-v="new" class="'+(S.sort==='new'?'on':'')+'">Najnoviji</button><button type="button" data-v="req" class="'+(S.sort==='req'?'on':'')+'">Sa zahtjevima</button></div>'+
+  '<div class="az" id="az"></div><div id="cl"></div>';
+  segBind('srt',function(v){S.sort=v;S.letter='';drawClients()});
+  $('cq').addEventListener('input',function(){S.q=this.value;drawClients()});drawClients();
+}
+function avColor(t){var h=0;t=String(t||'');for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;var c=['#0f8b8d','#14305a','#7c3aed','#b45309','#be123c','#047857','#1d4ed8','#9d174d'];return c[h%c.length]}
+function avatar(f){var l=safeUrl(f.logo_url);return l?'<img class="av" src="'+esc(l)+'" alt="">':'<div class="av" style="background:'+avColor(f.name)+'">'+esc((f.name||'?').charAt(0).toUpperCase())+'</div>'}
+function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+function openReqs(f){return S.reqs.filter(function(r){return r.firm_id===f.id&&r.status!=='gotovo'}).length}
+function letterOf(f){return (norm(f.name).charAt(0)||'#').toUpperCase()}
+function drawClients(){
+  var q=norm(S.q).trim(),L=S.firms.filter(function(f){return !q||norm([f.name,f.contact_name,f.city,f.owner_email,f.phone].join(' ')).indexOf(q)>=0});
+  if(S.sort==='req')L=L.filter(function(f){return openReqs(f)>0});
+  var used={};L.forEach(function(f){used[letterOf(f)]=1});
+  $('az').innerHTML=S.sort==='new'||!L.length?'':Object.keys(used).sort().map(function(l){return '<button type="button" class="'+(S.letter===l?'on':'')+'" onclick="S.letter=S.letter===\''+l+'\'?\'\':\''+l+'\';drawClients()">'+l+'</button>'}).join('');
+  if(S.letter&&S.sort!=='new')L=L.filter(function(f){return letterOf(f)===S.letter});
+  if(S.sort==='new')L.sort(function(a,b){return String(b.created_at||'').localeCompare(String(a.created_at||''))});
+  else L.sort(function(a,b){return norm(a.name).localeCompare(norm(b.name))});
+  if(!S.firms.length){$('cl').innerHTML='<div class="card"><p class="mut">Još nema klijenata. Dodaj prvog gumbom +.</p></div>';return}
+  if(!L.length){$('cl').innerHTML='<div class="card"><p class="mut">Nema rezultata za „'+esc(S.q)+'“.</p></div>';return}
+  var h='',letter='';
+  L.forEach(function(f){var l=S.sort==='new'?'Najnoviji':letterOf(f);
+    if(l!==letter){if(letter)h+='</div></div>';letter=l;h+='<div class="mut" style="font-weight:600;margin:10px 4px 4px">'+esc(l)+'</div><div class="card" style="padding:4px 14px"><div class="list">'}
+    var o=S.reqs.filter(function(r){return r.firm_id===f.id&&r.status!=='gotovo'}).length,n=S.tokens.filter(function(t){return t.firm_id===f.id}).length;
+    h+='<div class="it" onclick="openFirm(\''+f.id+'\')" style="cursor:pointer"><div class="it-l">'+avatar(f)+'<div style="min-width:0"><b>'+esc(f.name)+'</b><span class="mut">'+esc([f.contact_name,f.city].filter(Boolean).join(' · ')||'—')+' · '+n+' tok.</span></div></div><div class="row" style="flex:none">'+(o?'<span class="tag w">'+o+' zaht.</span>':'')+'<span class="tag '+(f.status==='aktivan'?'':'gr')+'">'+esc(f.status)+'</span></div></div>'});
+  $('cl').innerHTML=h+'</div></div>';
+}
+function openFirm(id){S.firm=S.firms.filter(function(f){return f.id===id})[0];S.ftab='pregled';render();window.scrollTo(0,0)}
+async function newFirm(){
+  $('view').innerHTML='<div class="card"><h2>Novi klijent</h2><label>Naziv firme</label><input id="nf"><label>Kontakt osoba</label><input id="nk" placeholder="Ime i prezime"><div class="row"><div style="flex:1"><label>Telefon</label><input id="np" inputmode="tel"></div><div style="flex:1"><label>Grad</label><input id="nc"></div></div><label>E-mail</label><input id="ne2" type="email" inputmode="email"><label>Link na Google recenziju</label><input id="nr" inputmode="url" placeholder="https://g.page/r/…">'+
+  '<p class="mut">Link dobiješ u Google profilu firme: Pozovite na recenziju / Ask for reviews.</p><div class="err" id="ne"></div><div class="row"><button class="btn" onclick="saveNewFirm()">Spremi</button><button class="btn s" onclick="render()">Odustani</button></div></div>';
+}
+async function saveNewFirm(){var n=val('nf'),r=val('nr'),e=$('ne');
+  if(!n){e.textContent='Upiši naziv.';return}if(r&&!safeUrl(r)){e.textContent='Link mora počinjati s https://';return}
+  var em=val('ne2');if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='E-mail nije ispravan.';return}
+  var x=await sb.from('firms').insert({name:n,city:val('nc')||null,review_url:r||null,contact_name:val('nk')||null,phone:val('np')||null,owner_email:em||null}).select().single();
+  if(x.error){e.textContent=x.error.message;return}await loadAll();openFirm(x.data.id);toast('Klijent dodan.')}
+
+var FT=[['pregled','Pregled'],['zahtjevi','Zahtjevi'],['osnovno','Podaci'],['izgled','Izgled'],['ponuda','Ponuda'],['jelovnik','Jelovnik'],['vizitke','Vizitke'],['tokeni','Tokeni']];
+function vFirma(){
+  var h='<div class="seg" style="margin-bottom:12px">';FT.forEach(function(t){h+='<button class="'+(S.ftab===t[0]?'on':'')+'" onclick="S.ftab=\''+t[0]+'\';vFirma()">'+t[1]+'</button>'});
+  $('view').innerHTML=h+'</div><div id="fv"></div>';
+  ({pregled:fPregled,zahtjevi:fZahtjevi,osnovno:fOsnovno,izgled:fIzgled,ponuda:fPonuda,jelovnik:fJelovnik,vizitke:fVizitke,tokeni:fTokeni})[S.ftab]();
+}
+var RS=[['novo','Novo'],['u_radu','U radu'],['ceka_klijenta','Čeka klijenta'],['gotovo','Gotovo']];
+function rsName(k){for(var i=0;i<RS.length;i++)if(RS[i][0]===k)return RS[i][1];return k}
+function reqRow(r){var late=r.due_date&&r.status!=='gotovo'&&r.due_date<new Date().toISOString().slice(0,10);
+  return '<div class="it"><div style="min-width:0"><b>'+esc(r.title)+'</b><span class="mut">'+(S.firm?'':esc(firmName(r.firm_id))+' · ')+(r.price!=null?esc(money(r.price))+' · ':'')+(r.due_date?(late?'<span style="color:var(--bad)">rok '+esc(fmtDate(r.due_date))+'</span>':'rok '+esc(fmtDate(r.due_date))):'bez roka')+'</span>'+(r.details&&S.firm?'<span class="mut" style="display:block;white-space:pre-line">'+esc(r.details)+'</span>':'')+'</div>'+
+    '<button class="btn s" style="white-space:nowrap" onclick="event.stopPropagation();nextReq(\''+r.id+'\')">'+esc(rsName(r.status))+' ›</button></div>'}
+async function nextReq(id){var r=S.reqs.filter(function(x){return x.id===id})[0];if(!r)return;var i=RS.map(function(x){return x[0]}).indexOf(r.status),nx=RS[(i+1)%RS.length][0];
+  var x=await sb.from('requests').update({status:nx,done_at:nx==='gotovo'?new Date().toISOString():null}).eq('id',id);if(x.error){toast(x.error.message);return}
+  await loadAll();toast('Status: '+rsName(nx));if(S.firm)vFirma();else render()}
+function reqForm(){return '<div class="card"><h2>Novi zahtjev</h2><input id="rt" placeholder="Što klijent traži? npr. 3 tokena za terasu"><textarea id="rd" placeholder="Detalji (neobavezno)" style="margin-top:8px;min-height:60px"></textarea>'+
+  '<div class="row" style="margin-top:8px"><input id="rp" placeholder="Cijena €" inputmode="decimal" style="flex:1"><input id="rdue" type="date" style="flex:1" aria-label="Rok"></div>'+
+  '<div class="row" style="margin-top:8px">'+['Novi tokeni','Izmjena jelovnika','Nova ponuda','Izmjena izgleda','Nova vizitka'].map(function(q){return '<button class="btn s" style="padding:6px 10px;font-size:13px" onclick="$(\'rt\').value=\''+q+'\';$(\'rt\').focus()">'+q+'</button>'}).join('')+'</div>'+
+  '<div class="err" id="re"></div><button class="btn w" style="margin-top:8px" onclick="addReq()">Dodaj zahtjev</button></div>'}
+async function addReq(){var t=val('rt'),pr=val('rp').replace(',','.'),e=$('re');if(!t){e.textContent='Upiši što klijent traži.';return}
+  if(pr&&!/^\d+(\.\d{1,2})?$/.test(pr)){e.textContent='Cijena u obliku 25 ili 25,50';return}
+  var x=await sb.from('requests').insert({firm_id:S.firm.id,title:t,details:val('rd')||null,price:pr?Number(pr):null,due_date:$('rdue').value||null});if(x.error){e.textContent=x.error.message;return}
+  await loadAll();toast('Zahtjev dodan.');vFirma()}
+async function fPregled(){var f=S.firm;
+  var T=S.tokens.filter(function(t){return t.firm_id===f.id}),taps=T.reduce(function(a,t){return a+Number((S.stats[t.id]||{}).taps_7d||0)},0);
+  var R=S.reqs.filter(function(r){return r.firm_id===f.id&&r.status!=='gotovo'});
+  var a=await Promise.all([sb.from('offers').select('id').eq('firm_id',f.id).eq('active',true),sb.from('menu_items').select('id').eq('firm_id',f.id),sb.from('vcards').select('id').eq('firm_id',f.id)]);
+  var tel=f.phone?String(f.phone).replace(/[^+0-9]/g,''):'';
+  var h='<div class="card"><div class="row sp"><div class="hero">'+avatar(f)+'<div><b style="font-size:17px">'+esc(f.contact_name||'Kontakt nije upisan')+'</b><div class="mut">'+esc([f.city,f.phone,f.owner_email].filter(Boolean).join(' · '))+'</div></div></div><span class="tag '+(f.status==='aktivan'?'':'w')+'">'+esc(f.status)+'</span></div>'+
+    '<div class="row" style="margin-top:10px">'+(tel?'<a class="btn s" href="tel:'+esc(tel)+'">Nazovi</a><a class="btn s" href="https://wa.me/'+esc(tel.replace('+',''))+'" rel="noopener">WhatsApp</a>':'')+(f.owner_email?'<a class="btn s" href="mailto:'+esc(f.owner_email)+'">E-mail</a>':'')+'<button class="btn s" onclick="S.ftab=\'osnovno\';vFirma()">Uredi</button></div>'+
+    (f.notes?'<div class="note" style="white-space:pre-line">'+esc(f.notes)+'</div>':'')+'</div>';
+  h+=reqForm();
+  h+='<div class="card"><h2>Otvoreni zahtjevi ('+R.length+')</h2>'+(R.length?'<div class="list">'+R.map(reqRow).join('')+'</div>':'<p class="mut">Nema otvorenih zahtjeva.</p>')+'</div>';
+  function tile(n,l,tab){return '<button class="kpi" style="text-align:left;cursor:pointer" onclick="S.ftab=\''+tab+'\';vFirma()"><b>'+n+'</b><span>'+l+'</span></button>'}
+  h+='<div class="kpis">'+tile(T.length,'tokena · '+taps+' dodira/7d','tokeni')+tile((a[0].data||[]).length,'aktivnih ponuda','ponuda')+tile((a[1].data||[]).length,'stavki jelovnika','jelovnik')+tile((a[2].data||[]).length,'vizitki','vizitke')+'</div>';
+  h+='<button class="btn s w" onclick="S.ftab=\'izgled\';vFirma()">Uredi izgled stranice za goste</button>';
+  $('fv').innerHTML=h}
+function fZahtjevi(){var R=S.reqs.filter(function(r){return r.firm_id===S.firm.id}),done=R.filter(function(r){return r.status==='gotovo'}),open=R.filter(function(r){return r.status!=='gotovo'});
+  var tot=done.reduce(function(a,r){return a+Number(r.price||0)},0);
+  $('fv').innerHTML=reqForm()+'<div class="card"><h2>Otvoreni ('+open.length+')</h2>'+(open.length?'<div class="list">'+open.map(reqRow).join('')+'</div>':'<p class="mut">Nema.</p>')+'</div>'+
+  '<div class="card"><h2>Završeni ('+done.length+')</h2>'+(done.length?'<div class="list">'+done.map(reqRow).join('')+'</div><p class="mut">Ukupno naplativo: '+esc(money(tot))+'</p>':'<p class="mut">Nema.</p>')+'</div>'}
+function inp(id,lbl,v,ph,extra){return '<label for="'+id+'">'+lbl+'</label><input id="'+id+'" value="'+esc(v||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(extra||'')+'>'}
+function fOsnovno(){var f=S.firm;
+  $('fv').innerHTML='<div class="card">'+inp('fn','Naziv',f.name)+inp('fk','Kontakt osoba',f.contact_name)+inp('fc','Grad',f.city)+inp('fo','E-mail vlasnika',f.owner_email,'','type="email" inputmode="email"')+inp('fp','Telefon',f.phone,'','inputmode="tel"')+
+  inp('fr','Link na Google recenziju',f.review_url,'https://g.page/r/…',' inputmode="url"')+
+  '<label>Status</label><select id="fs">'+['lead','pilot','aktivan','pauza'].map(function(s){return '<option'+(f.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
+  '<label>Bilješke (vidite samo vi)</label><textarea id="fnote">'+esc(f.notes||'')+'</textarea><div class="err" id="fe"></div><button class="btn w" style="margin-top:12px" onclick="saveBasic()">Spremi</button></div>'+
+  '<button class="btn d w" onclick="delFirm()">Obriši firmu</button>';
+}
+async function saveBasic(){var e=$('fe'),r=val('fr'),o=val('fo');
+  if(!val('fn')){e.textContent='Naziv je obavezan.';return}if(r&&!safeUrl(r)){e.textContent='Link mora počinjati s https://';return}
+  if(o&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)){e.textContent='E-mail nije ispravan.';return}
+  await upd({name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,status:$('fs').value,notes:val('fnote')||null})}
+async function upd(patch){var x=await sb.from('firms').update(patch).eq('id',S.firm.id);if(x.error){toast('Greška: '+x.error.message);return false}
+  await loadAll();toast('Spremljeno.');vFirma();return true}
+async function delFirm(){if(!window.__confirmDel){window.__confirmDel=true;toast('Pritisni još jednom za brisanje. Tokeni ostaju, ali se odspajaju.');setTimeout(function(){window.__confirmDel=false},4000);return}
+  window.__confirmDel=false;var x=await sb.from('firms').delete().eq('id',S.firm.id);if(x.error){toast(x.error.message);return}S.firm=null;await loadAll();render();toast('Firma obrisana.')}
+
+/* izgled s pregledom uzivo */
+var PREVIEW_MODE='review_offer',PV={offers:[],menu:[],vcard:null};
+async function fIzgled(){var f=S.firm;
+  $('fv').innerHTML='<div class="card"><h2>Logo</h2><div class="row"><input type="file" id="lg" accept="image/png,image/jpeg,image/webp" style="flex:1"><button class="btn s" onclick="upLogo()">Učitaj</button></div>'+
+  (f.logo_url?'<div class="row" style="margin-top:8px"><img src="'+esc(f.logo_url)+'" style="height:44px;border-radius:8px;background:#fff;border:1px solid var(--line)"><button class="btn d" onclick="upd({logo_url:null})">Ukloni</button></div>':'')+'<p class="mut">PNG ili JPG do 2 MB, najbolje kvadratni s prozirnom ili bijelom pozadinom.</p></div>'+
+  '<div class="card"><h2>Naslovna slika</h2><div class="row"><input type="file" id="cv" accept="image/png,image/jpeg,image/webp" style="flex:1"><button class="btn s" onclick="upLogo(\'cover\')">Učitaj</button></div>'+
+  (f.cover_url?'<div class="row" style="margin-top:8px"><img src="'+esc(f.cover_url)+'" style="height:44px;width:90px;object-fit:cover;border-radius:8px"><button class="btn d" onclick="upd({cover_url:null})">Ukloni</button></div>':'')+'<p class="mut">Široka fotografija lokala, terase ili jela. Prikazuje se na vrhu.</p></div>'+
+  '<div class="card"><h2>Boje i stil</h2><div class="row"><div style="flex:1"><label>Glavna boja</label><input type="color" id="bc" value="'+hex(f.brand_color,'#14264a')+'"></div><div style="flex:1"><label>Boja gumba</label><input type="color" id="ac" value="'+hex(f.accent_color,'#c9a227')+'"></div></div>'+
+  '<label>Font</label><div class="seg" id="fo2">'+[['system','Klasični'],['elegant','Elegantni'],['modern','Moderni'],['soft','Zaobljeni']].map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(f.font===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+
+  '<label>Oblik gumba</label><div class="seg" id="bs">'+[['round','Zaobljeni'],['square','Oštri'],['pill','Kapsula']].map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(f.btn_shape===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+
+  '<label>Pozadina</label><div class="seg" id="th">'+[['dark','Tamna'],['light','Svijetla'],['brand','U boji firme']].map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(f.theme===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+
+  '<div class="row" style="margin-top:10px">'+[['#14264a','#c9a227'],['#111111','#e5e5e5'],['#1f3d2b','#e3b448'],['#5b1a1a','#f2c14e'],['#0f4c5c','#ff9f43'],['#2d2a4a','#a29bfe']].map(function(p){return '<button type="button" class="btn s" style="padding:6px" title="Predložak" onclick="$(\'bc\').value=\''+p[0]+'\';$(\'ac\').value=\''+p[1]+'\';prev()"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+p[0]+'"></span><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+p[1]+';margin-left:-4px"></span></button>'}).join('')+'</div></div>'+
+  '<div class="card"><h2>Tekstovi</h2>'+inp('hl','Naslov',f.headline,'npr. Hvala što ste bili naši gosti')+inp('sl','Podnaslov',f.subline,'npr. Vaše mišljenje nam pomaže')+inp('rl','Tekst gumba za recenziju',f.review_label,'Ocijenite nas na Googleu')+
+  '<div class="note w">Ne pišite „5 zvjezdica“, ne nudite nagradu ili popust za recenziju i ne tražite pozitivnu ocjenu. To krši Googleova pravila i može ugroziti profil firme.</div>'+
+  '<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Tekstovi na engleskom (za strane goste)</summary>'+inp('hle','Naslov EN',f.headline_en,'Thank you for visiting')+inp('sle','Podnaslov EN',f.subline_en)+inp('rle','Gumb EN',f.review_label_en,'Review us on Google')+'<p class="mut">Gost s mobitelom na stranom jeziku vidi engleske tekstove.</p></details></div>'+
+  '<div class="card"><h2>Dodatni gumbi</h2><p class="mut">Npr. Rezervacija, WhatsApp, Booking, Google Maps. Najviše 6.</p><div class="list" id="bl"></div><button class="btn s w" style="margin-top:8px" onclick="addBtn()">+ Dodaj gumb</button></div>'+
+  '<div class="card"><h2>Wi-Fi i radno vrijeme</h2>'+inp('wn','Naziv mreže',f.wifi_name)+inp('wp','Lozinka (gost je vidi)',f.wifi_pass)+'<label>Radno vrijeme</label><textarea id="hr" placeholder="Pon–Pet 7–23&#10;Sub–Ned 8–24">'+esc(f.hours||'')+'</textarea>'+
+  inp('ws','Web stranica',f.website,'https://',' inputmode="url"')+inp('ig','Instagram',f.instagram,'https://instagram.com/…',' inputmode="url"')+
+  '<label style="display:flex;gap:8px;align-items:center;color:var(--txt)"><input type="checkbox" id="smb"'+(f.show_menu_button?' checked':'')+'> Gumb za jelovnik na stranici „Sve“</label></div>'+
+  '<div class="card"><h2>Pregled kako gost vidi</h2><div class="seg" id="pl" style="margin-bottom:6px"><button type="button" data-v="hr" class="on">HR gost</button><button type="button" data-v="en">Strani gost</button></div><div class="seg" id="pm">'+MODES.map(function(m){return '<button type="button" data-v="'+m[0]+'" class="'+(PREVIEW_MODE===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div><div class="phone"><div id="pv"></div></div></div>'+
+  '<div class="err" id="ie"></div><button class="btn w" onclick="saveLook()">Spremi izgled</button>';
+  BTNS=(Array.isArray(f.buttons)?f.buttons:[]).map(function(b){return Object.assign({},b)});PLANG='hr';drawBtns();
+  segBind('th',prev);segBind('fo2',prev);segBind('bs',prev);segBind('pl',function(v){PLANG=v;prev()});segBind('pm',function(v){PREVIEW_MODE=v;prev()});
+  ['bc','ac','hl','sl','rl','hle','sle','rle','wn','wp','hr','ws','ig','smb'].forEach(function(id){$(id).addEventListener('input',prev);$(id).addEventListener('change',prev)});
+  var a=await Promise.all([sb.from('offers').select('*').eq('firm_id',f.id).eq('active',true),sb.from('menu_items').select('*').eq('firm_id',f.id).eq('available',true).order('sort'),sb.from('vcards').select('*').eq('firm_id',f.id)]);
+  PV.offers=a[0].data||[];PV.menu=a[1].data||[];PV.vcard=(a[2].data||[])[0]||null;prev();
+}
+function segBind(id,cb){var b=$(id);b.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;Array.prototype.forEach.call(b.children,function(x){x.classList.remove('on')});t.classList.add('on');cb(t.getAttribute('data-v'))})}
+function segVal(id){var b=document.querySelector('#'+id+' .on');return b?b.getAttribute('data-v'):''}
+var BTNS=[],PLANG='hr';
+var BT=[['link','Link'],['tel','Telefon'],['wa','WhatsApp'],['mail','E-mail']];
+function drawBtns(){var b=$('bl');if(!b)return;b.innerHTML=BTNS.length?BTNS.map(function(x,i){return '<div class="it" style="display:block"><div class="row"><input placeholder="Natpis, npr. Rezerviraj stol" value="'+esc(x.label||'')+'" oninput="BTNS['+i+'].label=this.value;prev()" style="flex:2"><select onchange="BTNS['+i+'].type=this.value;prev()" style="flex:1">'+BT.map(function(t){return '<option value="'+t[0]+'"'+(x.type===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></div><div class="row" style="margin-top:6px"><input placeholder="https://… ili broj ili e-mail" value="'+esc(x.value||'')+'" oninput="BTNS['+i+'].value=this.value;prev()" style="flex:1"><button class="btn d" onclick="BTNS.splice('+i+',1);drawBtns();prev()">×</button></div></div>'}).join(''):'<p class="mut">Nema dodatnih gumba.</p>'}
+function addBtn(){if(BTNS.length>=6){toast('Najviše 6 gumba.');return}BTNS.push({label:'',type:'link',value:''});drawBtns()}
+function lookPatch(){return{font:segVal('fo2')||'system',btn_shape:segVal('bs')||'round',headline_en:val('hle')||null,subline_en:val('sle')||null,review_label_en:val('rle')||null,wifi_name:val('wn')||null,wifi_pass:val('wp')||null,hours:val('hr')||null,
+  buttons:BTNS.filter(function(b){return (b.label||'').trim()&&(b.value||'').trim()}).map(function(b){return{label:b.label.trim(),type:b.type,value:b.value.trim()}}),brand_color:$('bc').value,accent_color:$('ac').value,theme:segVal('th')||'dark',headline:val('hl')||null,subline:val('sl')||null,review_label:val('rl')||null,website:val('ws')||null,instagram:val('ig')||null,show_menu_button:$('smb').checked}}
+function prev(){var f=Object.assign({},S.firm,lookPatch());var keep=LANG;LANG=PLANG;if(!f.review_url)f.review_url='https://example.com';
+  $('pv').innerHTML=guestHTML({mode:PREVIEW_MODE,firm:f,offers:PV.offers.length?PV.offers:[{title:'Primjer ponude',body:'Ovdje se prikazuje aktivna ponuda.'}],menu:PV.menu,vcard:PV.vcard||{full_name:'Ime Prezime',job_title:'Vlasnik',phone:'+385 91 000 0000',email:'info@primjer.hr'}});
+  LANG=keep;var g=$('pv').firstChild;if(g){g.style.minHeight='100%'}}
+async function saveLook(){var p=lookPatch(),e=$('ie');e.textContent='';
+  if(p.website&&!safeUrl(p.website)){e.textContent='Web mora počinjati s https://';return}if(p.instagram&&!safeUrl(p.instagram)){e.textContent='Instagram link mora počinjati s https://';return}
+  for(var i=0;i<p.buttons.length;i++){if(!btnHref(p.buttons[i])){e.textContent='Gumb „'+p.buttons[i].label+'“ nema ispravan link, broj ili e-mail.';return}}
+  if(/5\s*(zvjezd|star)|nagrad|popust|reward|discount/i.test([p.headline,p.subline,p.review_label,p.headline_en,p.subline_en,p.review_label_en].join(' '))){e.textContent='Tekst spominje zvjezdice, nagradu ili popust. Prepravi ga prije spremanja.';return}
+  await upd(p)}
+async function upLogo(kind){var cov=kind==='cover',fi=$(cov?'cv':'lg').files[0];if(!fi){toast('Odaberi sliku.');return}if(fi.size>2097152){toast('Slika je veća od 2 MB.');return}
+  if(['image/png','image/jpeg','image/webp'].indexOf(fi.type)<0){toast('Dozvoljeni su PNG, JPG i WEBP.');return}
+  var ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[fi.type],path=S.firm.id+'/'+(cov?'cover-':'')+Date.now()+'.'+ext;
+  var u=await sb.storage.from('logos').upload(path,fi,{contentType:fi.type,upsert:false});if(u.error){toast('Učitavanje nije uspjelo: '+u.error.message);return}
+  var pub=sb.storage.from('logos').getPublicUrl(path).data.publicUrl;var pt={};pt[cov?'cover_url':'logo_url']=pub;await upd(pt)}
+
+/* ponuda */
+async function fPonuda(){var x=await sb.from('offers').select('*').eq('firm_id',S.firm.id).order('created_at',{ascending:false});var L=x.data||[];
+  var h='<div class="card"><h2>Nova ponuda</h2>'+inp('ot','Naslov','','npr. Doručak do 11 h')+'<label>Opis</label><textarea id="ob" placeholder="Što je u ponudi, cijena…"></textarea>'+
+  '<div class="row"><div style="flex:1"><label>Od</label><input type="date" id="of"></div><div style="flex:1"><label>Do</label><input type="date" id="oto"></div></div>'+
+  '<div class="note w">Ponuda ne smije biti nagrada za recenziju. Prikazuje se uz gumb za recenziju, ali je dostupna svima.</div><div class="err" id="oe"></div><button class="btn w" onclick="addOffer()">Dodaj ponudu</button></div>';
+  h+='<div class="card"><h2>Ponude</h2><div class="list">'+(L.length?L.map(function(o){return '<div class="it"><div><b>'+esc(o.title)+'</b><span class="mut">'+(o.valid_to?'do '+esc(fmtDate(o.valid_to)):'bez roka')+'</span></div><div class="row"><button class="btn s" onclick="togOffer(\''+o.id+'\','+!o.active+')">'+(o.active?'Aktivna':'Ugašena')+'</button><button class="btn d" onclick="delRow(\'offers\',\''+o.id+'\')">×</button></div></div>'}).join(''):'<p class="mut">Nema ponuda.</p>')+'</div></div>';
+  $('fv').innerHTML=h}
+async function addOffer(){var t=val('ot'),e=$('oe'),f=$('of').value,to=$('oto').value;if(!t){e.textContent='Upiši naslov.';return}
+  if(f&&to&&to<f){e.textContent='Datum „do“ je prije datuma „od“.';return}
+  if(/recenzij|ocjen|zvjezd/i.test(t+' '+val('ob'))){e.textContent='Ponuda ne smije biti vezana uz recenziju ili ocjenu.';return}
+  var x=await sb.from('offers').insert({firm_id:S.firm.id,title:t,body:val('ob')||null,valid_from:f||null,valid_to:to||null});if(x.error){e.textContent=x.error.message;return}toast('Ponuda dodana.');fPonuda()}
+async function togOffer(id,v){await sb.from('offers').update({active:v}).eq('id',id);fPonuda()}
+async function delRow(tb,id){var x=await sb.from(tb).delete().eq('id',id);if(x.error){toast(x.error.message);return}toast('Obrisano.');vFirma()}
+
+/* jelovnik */
+async function fJelovnik(){var x=await sb.from('menu_items').select('*').eq('firm_id',S.firm.id).order('category').order('sort');var L=x.data||[];
+  var cats=[];L.forEach(function(i){if(cats.indexOf(i.category)<0)cats.push(i.category)});
+  var h='<div class="card"><h2>Nova stavka</h2><label>Kategorija</label><input id="mc" list="mcl" placeholder="npr. Kave, Pizze, Deserti"><datalist id="mcl">'+cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist>'+
+  inp('mn','Naziv','')+inp('md','Opis (neobavezno)','')+inp('mp','Cijena €','','npr. 2,20',' inputmode="decimal"')+'<div class="err" id="me"></div><button class="btn w" onclick="addItem()">Dodaj</button></div><div class="card"><h2>Jelovnik</h2>';
+  if(!L.length)h+='<p class="mut">Prazno.</p>';
+  cats.forEach(function(c){h+='<div class="mut" style="margin-top:10px;font-weight:600">'+esc(c)+'</div><div class="list">';
+    L.filter(function(i){return i.category===c}).forEach(function(i){h+='<div class="it"><div><b>'+esc(i.name)+'</b><span class="mut">'+esc(money(i.price))+'</span></div><div class="row"><button class="btn s" onclick="togItem(\''+i.id+'\','+!i.available+')">'+(i.available?'Ima':'Nema')+'</button><button class="btn d" onclick="delRow(\'menu_items\',\''+i.id+'\')">×</button></div></div>'});h+='</div>'});
+  $('fv').innerHTML=h+'</div>'}
+async function addItem(){var n=val('mn'),p=val('mp').replace(',','.'),e=$('me');if(!n){e.textContent='Upiši naziv.';return}
+  if(p&&!/^\d+(\.\d{1,2})?$/.test(p)){e.textContent='Cijena u obliku 9,50';return}
+  var x=await sb.from('menu_items').insert({firm_id:S.firm.id,category:val('mc')||'Ostalo',name:n,description:val('md')||null,price:p?Number(p):null});if(x.error){e.textContent=x.error.message;return}toast('Dodano.');fJelovnik()}
+async function togItem(id,v){await sb.from('menu_items').update({available:v}).eq('id',id);fJelovnik()}
+
+/* vizitke */
+async function fVizitke(){var x=await sb.from('vcards').select('*').eq('firm_id',S.firm.id).order('created_at');var L=x.data||[];
+  var h='<div class="card"><h2>Nova vizitka</h2>'+inp('vn','Ime i prezime','')+inp('vt','Funkcija','','npr. Vlasnik')+inp('vp','Mobitel','','','inputmode="tel"')+inp('ve','E-mail','','',' type="email" inputmode="email"')+
+  inp('vw','Web','','https://',' inputmode="url"')+inp('vl','LinkedIn','','https://linkedin.com/in/…',' inputmode="url"')+inp('vi','Instagram','','https://instagram.com/…',' inputmode="url"')+inp('va','Adresa','')+
+  '<div class="err" id="ve2"></div><button class="btn w" onclick="addVc()">Spremi vizitku</button></div><div class="card"><h2>Vizitke</h2><div class="list">'+
+  (L.length?L.map(function(v){return '<div class="it"><div><b>'+esc(v.full_name)+'</b><span class="mut">'+esc(v.job_title||'')+'</span></div><button class="btn d" onclick="delRow(\'vcards\',\''+v.id+'\')">×</button></div>'}).join(''):'<p class="mut">Nema vizitki. Vizitku spajaš s tokenom u kartici Tokeni.</p>')+'</div></div>';
+  $('fv').innerHTML=h}
+async function addVc(){var e=$('ve2'),n=val('vn');if(!n){e.textContent='Upiši ime.';return}
+  var urls=['vw','vl','vi'];for(var i=0;i<urls.length;i++){var u=val(urls[i]);if(u&&!safeUrl(u)){e.textContent='Linkovi moraju počinjati s https://';return}}
+  var em=val('ve');if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='E-mail nije ispravan.';return}
+  var x=await sb.from('vcards').insert({firm_id:S.firm.id,full_name:n,job_title:val('vt')||null,company:S.firm.name,phone:val('vp')||null,email:em||null,website:val('vw')||null,linkedin:val('vl')||null,instagram:val('vi')||null,address:val('va')||null});
+  if(x.error){e.textContent=x.error.message;return}toast('Vizitka spremljena.');fVizitke()}
+
+/* tokeni firme */
+async function fTokeni(){var T=S.tokens.filter(function(t){return t.firm_id===S.firm.id});var vc=(await sb.from('vcards').select('id,full_name').eq('firm_id',S.firm.id)).data||[];
+  var h='<div class="note">Novi token spajaš tako da ga dodirneš iPhoneom i odabereš ovu firmu. Ovdje mijenjaš što prikazuje, bez ponovnog upisa čipa.</div>';
+  if(!T.length)h+='<div class="card"><p class="mut">Firma još nema tokena.</p></div>';
+  T.forEach(function(t){var s=S.stats[t.id]||{};
+    h+='<div class="card"><div class="row sp"><div><b>'+esc(t.place||'Bez mjesta')+'</b> <span class="mut">'+esc(t.id)+'</span></div><span class="tag">'+(s.taps_7d||0)+' / 7d</span></div>'+
+    '<label>Mjesto</label><input id="tp_'+t.id+'" value="'+esc(t.place||'')+'"><label>Prikaz</label><div class="modes" id="tm_'+t.id+'">'+modesHTML(t.mode)+'</div>'+
+    '<label>Vizitka (za prikaz Vizitka)</label><select id="tv_'+t.id+'"><option value="">–</option>'+vc.map(function(v){return '<option value="'+v.id+'"'+(t.vcard_id===v.id?' selected':'')+'>'+esc(v.full_name)+'</option>'}).join('')+'</select>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="saveTok(\''+t.id+'\')">Spremi</button><button class="btn s" onclick="copyLink(\''+t.id+'\')">Kopiraj link</button><button class="btn d" onclick="unlinkTok(\''+t.id+'\')">Odspoji</button></div></div>'});
+  $('fv').innerHTML=h}
+async function saveTok(id){var m=selMode('tm_'+id),v=$('tv_'+id).value||null;if(m==='vcard'&&!v){toast('Odaberi vizitku za prikaz Vizitka.');return}
+  var x=await sb.from('tokens').update({place:val('tp_'+id)||null,mode:m,vcard_id:v}).eq('id',id);if(x.error){toast(x.error.message);return}await loadAll();toast('Spremljeno. Promjena vrijedi odmah.');vFirma()}
+async function unlinkTok(id){var x=await sb.from('tokens').update({firm_id:null,vcard_id:null}).eq('id',id);if(x.error){toast(x.error.message);return}await loadAll();toast('Token odspojen. Može se spojiti na drugu firmu.');vFirma()}
+function copyLink(id){var l=TOKEN_BASE+id;if(navigator.clipboard){navigator.clipboard.writeText(l).then(function(){toast('Link kopiran.')},function(){toast(l)})}else toast(l)}
+
+/* ---- svi tokeni i priprema ---- */
+function vTokeni(){
+  var h='<div class="card"><h2>Pripremi nove tokene</h2><p class="mut">Napravi ID-ove, pa svaki link upiši na prazan token u NFC Tools (Zapiši → URL). Spajanje s firmom radiš kasnije dodirom.</p>'+
+  '<div class="row"><select id="bn" style="flex:1">'+[1,5,10,20].map(function(n){return '<option>'+n+'</option>'}).join('')+'</select><button class="btn" onclick="makeBatch()">Napravi</button></div><div id="batch"></div></div>';
+  h+='<div class="card"><h2>Svi tokeni ('+S.tokens.length+')</h2><table><tr><th>ID</th><th>Firma / mjesto</th><th>Dodiri</th></tr>'+
+    S.tokens.map(function(t){var s=S.stats[t.id]||{};return '<tr><td><button class="btn s" style="padding:4px 8px;font-family:monospace" onclick="copyLink(\''+t.id+'\')">'+esc(t.id)+'</button></td><td>'+(t.firm_id?esc(firmName(t.firm_id))+'<div class="mut">'+esc(t.place||'')+' · '+esc(modeName(t.mode))+'</div>':'<span class="tag gr">čeka spajanje</span>')+'</td><td>'+(s.taps_7d||0)+' / '+(s.taps_total||0)+'</td></tr>'}).join('')+'</table><p class="mut">Dodiri: 7 dana / ukupno. Klik na ID kopira link.</p></div>';
+  $('view').innerHTML=h}
+async function makeBatch(){var n=+$('bn').value,rows=[];for(var i=0;i<n;i++)rows.push({id:newId(),mode:'review_offer'});
+  var x=await sb.from('tokens').insert(rows);if(x.error){toast(x.error.message);return}await loadAll();vTokeni();
+  $('batch').innerHTML='<div class="note">Upiši na tokene redom:</div>'+rows.map(function(r){return '<div class="row" style="margin-bottom:6px"><div class="link" style="flex:1">'+esc(TOKEN_BASE+r.id)+'</div><button class="btn s" onclick="copyLink(\''+r.id+'\')">Kopiraj</button></div>'}).join('');toast(n+' tokena pripremljeno.')}
+
+/* ---- postavke ---- */
+async function vPostavke(){var u=(await sb.auth.getUser()).data.user;var ps=await sb.from('app_settings').select('value').eq('key','public_page_url').maybeSingle();
+  $('view').innerHTML='<div class="card"><h2>Račun</h2><p>'+esc(u?u.email:'')+'</p><button class="btn s" onclick="logout()">Odjava</button></div>'+
+  '<div class="card"><h2>Adresa javne stranice</h2><p class="mut">Adresa na kojoj je ova aplikacija objavljena. Na nju server šalje goste za ponudu, jelovnik i vizitku.</p><input id="pu" value="'+esc(ps.data?ps.data.value:'')+'" placeholder="https://…" inputmode="url"><div class="err" id="pe"></div><button class="btn w" style="margin-top:10px" onclick="savePU()">Spremi</button></div>'+
+  '<div class="card"><h2>Kako spojiti novi token</h2><ol style="padding-left:18px;margin:0"><li>Tokeni → Pripremi → upiši link na token u NFC Tools.</li><li>U lokalu dodirni token iPhoneom.</li><li>Otvori se „Spoji token“: odaberi firmu, mjesto i prikaz.</li><li>Provjeri dodirom drugog mobitela.</li><li>Kad je sve konačno, u NFC Tools postavi lozinku na token.</li></ol><p class="mut">Prvi put se u Safariju trebaš prijaviti jer je odvojen od aplikacije na početnom zaslonu.</p></div>'+
+  '<div class="card"><h2>Instalacija na iPhone</h2><p class="mut">U Safariju: Dijeli → Dodaj na početni zaslon.</p></div>'}
+async function savePU(){var v=val('pu'),e=$('pe');if(v&&!safeUrl(v)){e.textContent='Adresa mora počinjati s https://';return}
+  var x=await sb.from('app_settings').update({value:v}).eq('key','public_page_url');if(x.error){e.textContent=x.error.message;return}toast('Spremljeno.')}
+async function logout(){await sb.auth.signOut();location.href=location.pathname}
+
+boot();
+</script>
+</body>
+</html>
