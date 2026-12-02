@@ -134,123 +134,24 @@ var DECOR = { bar: 1, plant: 1, door: 1 };
 function isDecor(t) {
   return !!DECOR[t.shape];
 }
-function chairsHTML(shape, n) {
-  var h = "",
-    i;
-  n = Math.max(1, Math.min(12, n || (shape === "rect" ? 6 : 4)));
-  if (shape === "round") {
-    for (i = 0; i < n; i++) {
-      var a = (i / n) * 2 * Math.PI - Math.PI / 2;
-      h +=
-        '<span class="ch" style="left:' +
-        (50 + 64 * Math.cos(a)).toFixed(1) +
-        "%;top:" +
-        (50 + 64 * Math.sin(a)).toFixed(1) +
-        "%;transform:translate(-50%,-50%) rotate(" +
-        ((a * 180) / Math.PI + 90).toFixed(0) +
-        'deg)"></span>';
-    }
-    return h;
-  }
-  var sides =
-    shape === "rect"
-      ? [
-          Math.ceil((n - (n >= 6 ? 2 : 0)) / 2),
-          Math.floor((n - (n >= 6 ? 2 : 0)) / 2),
-          n >= 6 ? 1 : 0,
-          n >= 6 ? 1 : 0,
-        ]
-      : [0, 0, 0, 0];
-  if (shape !== "rect") for (i = 0; i < n; i++) sides[[0, 1, 2, 3][i % 4]]++;
-  [
-    [0, "top", -14, 0],
-    [1, "bottom", 114, 180],
-    [2, "left", -14, 270],
-    [3, "right", 114, 90],
-  ].forEach(function (sd) {
-    var k = sides[sd[0]];
-    for (var j = 0; j < k; j++) {
-      var p = (((j + 1) / (k + 1)) * 100).toFixed(1);
-      h +=
-        sd[0] < 2
-          ? '<span class="ch" style="left:' +
-            p +
-            "%;top:" +
-            sd[2] +
-            "%;transform:translate(-50%,-50%) rotate(" +
-            sd[3] +
-            'deg)"></span>'
-          : '<span class="ch" style="top:' +
-            p +
-            "%;left:" +
-            sd[2] +
-            "%;transform:translate(-50%,-50%) rotate(" +
-            sd[3] +
-            'deg)"></span>';
-    }
-  });
-  return h;
-}
-function planHTML(tables, opt) {
-  opt = opt || {};
-  var st = opt.status || {};
-  var h =
-    '<div class="plan' +
-    (opt.edit ? " edit" : "") +
-    '" id="' +
-    (opt.id || "plan") +
-    '"><div class="plan-floor"></div>';
-  if (!tables.length)
-    h +=
-      '<div class="plan-empty">' +
-      (opt.empty || "Još nema stolova.") +
-      "</div>";
-  tables.forEach(function (t) {
-    var s = st[t.id] || {},
-      dec = isDecor(t),
-      tap = opt.tap && !opt.edit && !dec;
-    var pos = "left:" + Number(t.x) + "%;top:" + Number(t.y) + "%";
-    if (dec) {
-      h +=
-        '<div class="pd pd-' +
-        esc(t.shape) +
-        (opt.sel === t.id ? " sel" : "") +
-        '" data-id="' +
-        t.id +
-        '" style="' +
-        pos +
-        '">' +
-        (t.shape === "bar"
-          ? "<b>" + esc(t.label || "Šank") + "</b>"
-          : t.shape === "door"
-            ? "<b>" + esc(t.label || "Ulaz") + "</b>"
-            : "<i></i><i></i><i></i>") +
-        "</div>";
-      return;
-    }
-    h +=
-      '<button type="button" class="pt sh-' +
-      esc(t.shape || "round") +
-      (s.cls ? " st-" + s.cls : "") +
-      (opt.sel === t.id ? " sel" : "") +
-      '" data-id="' +
-      t.id +
-      '" style="' +
-      pos +
-      '"' +
-      (tap ? ' onclick="' + opt.tap + "('" + t.id + "')\"" : "") +
-      ">" +
-      chairsHTML(t.shape || "round", t.seats) +
-      '<span class="tt"><b>' +
-      esc(t.label) +
-      "</b>" +
-      (t.seats ? "<i>" + t.seats + " mj.</i>" : "") +
-      "</span>" +
-      (s.badge ? '<span class="bd">' + s.badge + "</span>" : "") +
-      "</button>";
-  });
-  return h + "</div>";
-}
+function chairsHTML(shape,n){var h='',i;n=Math.max(1,Math.min(12,n||(shape==='rect'?6:4)));
+  if(shape==='round'){for(i=0;i<n;i++){var a=i/n*2*Math.PI-Math.PI/2;h+='<span class="ch" style="left:'+(50+59*Math.cos(a)).toFixed(1)+'%;top:'+(50+59*Math.sin(a)).toFixed(1)+'%;transform:translate(-50%,-50%) rotate('+(a*180/Math.PI+90).toFixed(0)+'deg)"></span>'}return h}
+  var e=shape==='rect'&&n>=6?1:0,sides=shape==='rect'?[Math.ceil((n-2*e)/2),Math.floor((n-2*e)/2),e,e]:[0,0,0,0];
+  if(shape!=='rect')for(i=0;i<n;i++)sides[i%4]++;
+  [[0,-9,0],[1,109,180],[2,-9,270],[3,109,90]].forEach(function(sd){var k=sides[sd[0]];for(var j=0;j<k;j++){var p=((j+1)/(k+1)*100).toFixed(1);
+    h+='<span class="ch" style="'+(sd[0]<2?'left:'+p+'%;top:'+sd[1]+'%':'top:'+p+'%;left:'+sd[1]+'%')+';transform:translate(-50%,-50%) rotate('+sd[2]+'deg)"></span>'}});
+  return h}
+var SEAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg>';
+/* status po stolu: {cls:'open|ord|call|has', badge:'html', sub:'tekst ispod naziva'} */
+function planHTML(tables,opt){opt=opt||{};var st=opt.status||{};
+  var h='<div class="plan'+(opt.edit?' edit':'')+'" id="'+(opt.id||'plan')+'">';
+  if(!tables.length)h+='<div class="plan-empty">'+(opt.empty||'Još nema stolova.')+'</div>';
+  tables.forEach(function(t){var s=st[t.id]||{},dec=isDecor(t),tap=opt.tap&&!opt.edit&&!dec;
+    var pos='left:'+Number(t.x)+'%;top:'+Number(t.y)+'%';
+    if(dec){h+='<div class="pd pd-'+esc(t.shape)+(opt.sel===t.id?' sel':'')+'" data-id="'+t.id+'" style="'+pos+'">'+(t.shape==='plant'?'':'<span>'+esc(t.label||(t.shape==='bar'?'Šank':'Ulaz'))+'</span>')+'</div>';return}
+    h+='<button type="button" class="pt sh-'+esc(t.shape||'round')+(s.cls?' st-'+s.cls:'')+(opt.sel===t.id?' sel':'')+'" data-id="'+t.id+'" style="'+pos+'"'+(tap?' onclick="'+opt.tap+'(\''+t.id+'\')"':'')+'>'+
+      chairsHTML(t.shape||'round',t.seats)+'<span class="tt"><b>'+esc(t.label)+'</b><i>'+(s.sub?esc(s.sub):(t.seats?SEAT+t.seats:''))+'</i></span>'+(s.badge?'<span class="bd">'+s.badge+'</span>':'')+'</button>'});
+  return h+'</div>'}
 /* povlacenje stolova; onTap(id) za odabir, onMove(id,x,y) kad se pusti */
 function planDrag(id, onTap, onMove) {
   var P = $(id);

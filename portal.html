@@ -81,9 +81,9 @@ function tableOf(id){return (P.live.tables||[]).filter(function(t){return t.id==
 function tLabel(id,tok){var t=tableOf(id);return t?t.label:(tok?'Token '+tok:'Bez stola')}
 function sessTotal(sid){var s=0;P.live.orders.forEach(function(o){if(o.session_id===sid&&o.status!=='otkazano')(o.order_items||[]).forEach(function(i){s+=Number(i.price)*i.qty})});return s}
 function liveStatus(){var L=P.live,st={};
-  L.sessions.forEach(function(s){st[s.table_id]={cls:'open',badge:money(sessTotal(s.id))}});
-  L.orders.forEach(function(o){if(o.status==='novo')st[o.table_id]={cls:'ord',badge:'nova narudžba'}});
-  L.calls.forEach(function(c){if(c.table_id){var k=KIND[c.kind]||['Poziv',IC.bell];st[c.table_id]={cls:'call',badge:k[1]+k[0]}}});
+  L.sessions.forEach(function(s){st[s.table_id]={cls:'open',sub:money(sessTotal(s.id))}});
+  L.orders.forEach(function(o){if(o.status==='novo'){var x=st[o.table_id]||{};st[o.table_id]={cls:'ord',sub:x.sub,badge:IC.cart+'Nova'}}});
+  L.calls.forEach(function(c){if(c.table_id){var x=st[c.table_id]||{},k=KIND[c.kind]||['Poziv',IC.bell];st[c.table_id]={cls:'call',sub:x.sub,badge:k[1]+k[0]}}});
   return st}
 function subscribe(){if(P.ch){sb.removeChannel(P.ch);P.ch=null}clearInterval(P.timer);var fid=pf().firm.id,t=null;
   function again(){clearTimeout(t);t=setTimeout(refresh,250)}

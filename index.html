@@ -503,7 +503,7 @@ var K={tables:[],sel:null,del:false};
 var SHAPES=[['round','Okrugli'],['square','Kvadratni'],['rect','Dugi'],['bar','Šank'],['plant','Biljka'],['door','Ulaz']];
 var DLABEL={bar:'Šank',plant:'Biljka',door:'Ulaz'};
 function shapeSeg(id,cur){return '<div class="seg" id="'+id+'" style="flex:1 1 100%">'+SHAPES.map(function(s){return '<button type="button" data-v="'+s[0]+'"'+(cur===s[0]?' class="on"':'')+'>'+s[1]+'</button>'}).join('')+'</div>'}
-function tokStatus(T){var st={};T.forEach(function(t){if(t.table_id){var c=st[t.table_id]=st[t.table_id]||{cls:'has',n:0};c.n++;c.badge=c.n+' token'}});return st}
+function tokStatus(T){var st={};T.forEach(function(t){if(t.table_id){var c=st[t.table_id]=st[t.table_id]||{cls:'has',n:0};c.n++;c.badge=IC.nfc+c.n}});return st}
 async function fKafic(){var f=S.firm;
   var x=await sb.from('dining_tables').select('*').eq('firm_id',f.id).order('created_at');K.tables=x.data||[];
   if(K.sel&&!K.tables.some(function(t){return t.id===K.sel}))K.sel=null;
