@@ -347,6 +347,53 @@ function showLogin(msg,after){
   $('lbtn').onclick=function(){go(false)};$('rbtn').onclick=function(){go(true)};
 }
 
+
+/* ====================== KLIJENTSKI DIO (samo pregled) ====================== */
+var O={list:[],i:0,tab:'pregled'};
+var OT=[['pregled','Pregled','home'],['recenzije','Recenzije','star'],['ponuda','Ponuda','menu'],['zahtjevi','Zahtjevi','user']];
+function oFirm(){return O.list[O.i]}
+function renderOwner(){var d=oFirm(),f=d.firm;
+  var h='<div class="top"><div class="hero" style="gap:10px">'+avatar(f)+'<div><h1>'+esc(f.name)+'</h1><div class="sub">'+esc(f.city||'Vaš lokal')+'</div></div></div>'+
+    (O.list.length>1?'<select style="width:auto;padding:6px" onchange="O.i=+this.value;renderOwner()">'+O.list.map(function(x,i){return '<option value="'+i+'"'+(i===O.i?' selected':'')+'>'+esc(x.firm.name)+'</option>'}).join('')+'</select>':'<button class="btn s" onclick="logout()">Odjava</button>')+'</div><main id="view"></main><nav class="tabs">';
+  OT.forEach(function(t){h+='<button class="'+(O.tab===t[0]?'on':'')+'" onclick="O.tab=\''+t[0]+'\';renderOwner();window.scrollTo(0,0)">'+IC[t[2]]+t[1]+'</button>'});
+  root.innerHTML=h+'</nav>';
+  ({pregled:oPregled,recenzije:oRecenzije,ponuda:oPonuda,zahtjevi:oZahtjevi})[O.tab]();
+}
+function oPregled(){var d=oFirm(),T=d.tokens||[],D=d.daily||[];
+  var t7=T.reduce(function(a,t){return a+Number(t.taps_7d||0)},0),t30=T.reduce(function(a,t){return a+Number(t.taps_30d||0)},0);
+  var mx=Math.max.apply(null,D.map(function(x){return x.n}).concat([1]));
+  var h='<div class="kpis"><div class="kpi"><b>'+t7+'</b><span>dodira u 7 dana</span></div><div class="kpi"><b>'+t30+'</b><span>dodira u 30 dana</span></div></div>';
+  h+='<div class="card"><h2>Dodiri po danima (14 dana)</h2><div style="display:flex;align-items:flex-end;gap:4px;height:120px">'+
+    D.map(function(x){var p=Math.round(x.n/mx*100);return '<div title="'+esc(fmtDate(x.d))+': '+x.n+'" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:10px;color:var(--mut)">'+(x.n||'')+'</span><div style="width:100%;height:'+Math.max(p,2)+'%;background:linear-gradient(180deg,#14a3a6,#0f8b8d);border-radius:4px 4px 0 0"></div></div>'}).join('')+
+    '</div><div class="row sp mut" style="margin-top:4px;font-size:11px"><span>'+esc(D.length?fmtDate(D[0].d):'')+'</span><span>danas</span></div><p class="mut">Dodir znači da je gost otvorio vašu stranicu, ne nužno da je ostavio recenziju.</p></div>';
+  var mt=Math.max.apply(null,T.map(function(t){return Number(t.taps_7d||0)}).concat([1]));
+  h+='<div class="card"><h2>Po mjestu u lokalu (7 dana)</h2>'+(T.length?T.map(function(t){var n=Number(t.taps_7d||0);return '<div style="margin:10px 0"><div class="row sp"><span>'+esc(t.place||t.id)+'</span><b>'+n+'</b></div><div style="height:8px;background:#eef1f5;border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.round(n/mt*100)+'%;background:#0f8b8d"></div></div></div>'}).join(''):'<p class="mut">Još nema postavljenih tokena.</p>')+'</div>';
+  $('view').innerHTML=h}
+function oRecenzije(){var f=oFirm().firm,rv=safeUrl(f.review_url);
+  $('view').innerHTML='<div class="card"><h2>Google recenzije</h2><p>Pregled vaših Google recenzija, uz podjelu na pozitivne i negativne, dodajemo čim Google odobri naš pristup njihovom sučelju.</p><p class="mut">Do tada recenzije vidite u aplikaciji Google Business Profile ili na Google kartama.</p>'+
+  (rv?'<a class="btn s w" href="'+esc(rv)+'" rel="noopener" style="text-align:center;margin-top:8px">Otvori stranicu za recenziju</a>':'')+'</div>'+
+  '<div class="note">Na recenzije odgovarate vi u svom Google profilu. Ako želite da to radimo mi, pošaljite zahtjev.</div>'}
+async function oPonuda(){var f=oFirm().firm;$('view').innerHTML='<div class="card"><p class="mut">Učitavanje…</p></div>';
+  var a=await Promise.all([sb.from('offers').select('title,body,valid_to,active').eq('firm_id',f.id).order('created_at',{ascending:false}),sb.from('menu_items').select('category,name,price,available').eq('firm_id',f.id).order('category').order('sort')]);
+  var off=a[0].data||[],men=a[1].data||[];
+  var h='<div class="note">Ovdje vidite što gosti vide. Izmjene radimo mi: pošaljite zahtjev.</div>';
+  h+='<div class="card"><h2>Ponude</h2>'+(off.length?'<div class="list">'+off.map(function(o){return '<div class="it"><div><b>'+esc(o.title)+'</b><span class="mut">'+(o.valid_to?'do '+esc(fmtDate(o.valid_to)):'bez roka')+'</span></div><span class="tag '+(o.active?'':'gr')+'">'+(o.active?'aktivna':'ugašena')+'</span></div>'}).join('')+'</div>':'<p class="mut">Nema ponuda.</p>')+'</div>';
+  var cats=[];men.forEach(function(i){if(cats.indexOf(i.category)<0)cats.push(i.category)});
+  h+='<div class="card"><h2>Jelovnik</h2>'+(men.length?cats.map(function(c){return '<div class="mut" style="font-weight:600;margin-top:10px">'+esc(c)+'</div><div class="list">'+men.filter(function(i){return i.category===c}).map(function(i){return '<div class="it"><div><b>'+esc(i.name)+'</b></div><span'+(i.available?'':' class="mut"')+'>'+esc(i.available?money(i.price):'nema')+'</span></div>'}).join('')+'</div>'}).join(''):'<p class="mut">Jelovnik nije postavljen.</p>')+'</div>';
+  h+='<button class="btn w" onclick="O.tab=\'zahtjevi\';O.pre=\'Izmjena ponude ili jelovnika\';renderOwner()">Zatraži izmjenu</button>';
+  $('view').innerHTML=h}
+async function oZahtjevi(){var f=oFirm().firm;
+  var x=await sb.from('requests').select('title,details,status,created_at').eq('firm_id',f.id).order('created_at',{ascending:false});var L=x.data||[];
+  var h='<div class="card"><h2>Pošaljite zahtjev</h2><input id="ot2" placeholder="Što trebate? npr. nova dnevna ponuda" value="'+esc(O.pre||'')+'"><textarea id="od2" placeholder="Detalji: tekst, cijene, datumi…" style="margin-top:8px"></textarea>'+
+    '<div class="row" style="margin-top:8px">'+['Nova ponuda','Izmjena jelovnika','Novi token','Promjena izgleda'].map(function(q){return '<button class="btn s" style="padding:6px 10px;font-size:13px" onclick="$(\'ot2\').value=\''+q+'\'">'+q+'</button>'}).join('')+'</div>'+
+    '<div class="err" id="oe2"></div><button class="btn w" style="margin-top:8px" onclick="oSend()">Pošalji</button></div>';
+  O.pre='';
+  h+='<div class="card"><h2>Vaši zahtjevi</h2>'+(L.length?'<div class="list">'+L.map(function(r){return '<div class="it"><div><b>'+esc(r.title)+'</b><span class="mut">'+esc(fmtDate(String(r.created_at).slice(0,10)))+'</span></div><span class="tag '+(r.status==='gotovo'?'':'w')+'">'+esc(rsName(r.status))+'</span></div>'}).join('')+'</div>':'<p class="mut">Još niste poslali zahtjev.</p>')+'</div>';
+  $('view').innerHTML=h}
+async function oSend(){var t=val('ot2'),e=$('oe2');if(!t){e.textContent='Upišite što trebate.';return}
+  var x=await sb.from('requests').insert({firm_id:oFirm().firm.id,title:t,details:val('od2')||null});
+  if(x.error){e.textContent='Slanje nije uspjelo. Pokušajte ponovo.';return}toast('Zahtjev poslan. Javit ćemo se.');oZahtjevi()}
+
 /* ====================== ADMIN ====================== */
 var S={tab:'pregled',firms:[],tokens:[],stats:{},reqs:[],firm:null,ftab:'pregled',q:''};
 var TABS=[['pregled','Pregled','home'],['firme','Klijenti','shop'],['tokeni','Tokeni','nfc'],['postavke','Postavke','cog']];
@@ -354,8 +401,10 @@ async function boot(){
   if(Q.get('t')){return showGuest(Q.get('t'))}
   var s=await sb.auth.getSession();if(!s.data.session)return showLogin();
   var adm=await sb.rpc('is_admin');
-  if(!adm.data){root.innerHTML='<div class="login"><div class="card"><h2>Čeka odobrenje</h2><p class="mut">Račun postoji, ali još nema administratorska prava. Admin ti ih dodjeljuje u bazi.</p><button class="btn s w" onclick="logout()">Odjava</button></div></div>';return}
-  await loadAll();render();
+  if(adm.data){await loadAll();render();return}
+  var ow=await sb.rpc('owner_overview');
+  if(ow.data&&ow.data.length){O.list=ow.data;O.i=0;return renderOwner()}
+  root.innerHTML='<div class="login"><div class="card"><h2>Nema pristupa</h2><p class="mut">Ovaj račun još nije povezan ni s jednom firmom. Ako ste naš klijent, javite nam e-mail kojim ste se prijavili. Pristup vrijedi nakon potvrde e-maila.</p><button class="btn s w" onclick="logout()">Odjava</button></div></div>';
 }
 async function loadAll(){
   var a=await Promise.all([sb.from('firms').select('*').order('name'),sb.from('tokens').select('*').order('created_at',{ascending:false}),sb.from('token_stats').select('*'),sb.from('requests').select('*').order('created_at',{ascending:false})]);
@@ -475,6 +524,7 @@ function inp(id,lbl,v,ph,extra){return '<label for="'+id+'">'+lbl+'</label><inpu
 function fOsnovno(){var f=S.firm;
   $('fv').innerHTML='<div class="card">'+inp('fn','Naziv',f.name)+inp('fk','Kontakt osoba',f.contact_name)+inp('fc','Grad',f.city)+inp('fo','E-mail vlasnika',f.owner_email,'','type="email" inputmode="email"')+inp('fp','Telefon',f.phone,'','inputmode="tel"')+
   inp('fr','Link na Google recenziju',f.review_url,'https://g.page/r/…',' inputmode="url"')+
+  '<label style="display:flex;gap:8px;align-items:center;color:var(--txt);margin-top:14px"><input type="checkbox" id="fpo"'+(f.portal?' checked':'')+'> Klijent ima pristup aplikaciji</label><p class="mut" style="margin:4px 0 0">Vlasnik se prijavljuje e-mailom upisanim gore i vidi samo svoje podatke, bez mogućnosti izmjena. Isključi za klijente koji imaju samo vizitke.</p>'+
   '<label>Status</label><select id="fs">'+['lead','pilot','aktivan','pauza'].map(function(s){return '<option'+(f.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
   '<label>Bilješke (vidite samo vi)</label><textarea id="fnote">'+esc(f.notes||'')+'</textarea><div class="err" id="fe"></div><button class="btn w" style="margin-top:12px" onclick="saveBasic()">Spremi</button></div>'+
   '<button class="btn d w" onclick="delFirm()">Obriši firmu</button>';
@@ -482,7 +532,7 @@ function fOsnovno(){var f=S.firm;
 async function saveBasic(){var e=$('fe'),r=val('fr'),o=val('fo');
   if(!val('fn')){e.textContent='Naziv je obavezan.';return}if(r&&!safeUrl(r)){e.textContent='Link mora počinjati s https://';return}
   if(o&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)){e.textContent='E-mail nije ispravan.';return}
-  await upd({name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,status:$('fs').value,notes:val('fnote')||null})}
+  await upd({portal:$('fpo').checked,name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,status:$('fs').value,notes:val('fnote')||null})}
 async function upd(patch){var x=await sb.from('firms').update(patch).eq('id',S.firm.id);if(x.error){toast('Greška: '+x.error.message);return false}
   await loadAll();toast('Spremljeno.');vFirma();return true}
 async function delFirm(){if(!window.__confirmDel){window.__confirmDel=true;toast('Pritisni još jednom za brisanje. Tokeni ostaju, ali se odspajaju.');setTimeout(function(){window.__confirmDel=false},4000);return}
