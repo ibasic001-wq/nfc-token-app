@@ -11,13 +11,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;800&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261202b">
 </head>
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261202b"></script>
 <script>
 "use strict";
 var MODES=[
@@ -330,10 +330,11 @@ async function saveNewFirm(){var n=val('nf'),r=val('nr'),e=$('ne');
   var x=await sb.from('firms').insert({name:n,city:val('nc')||null,review_url:r||null,contact_name:val('nk')||null,phone:val('np')||null,owner_email:em||null}).select().single();
   if(x.error){e.textContent=x.error.message;return}await loadAll();openFirm(x.data.id);toast('Klijent dodan.')}
 
-var FT=[['pregled','Pregled'],['zahtjevi','Zahtjevi'],['osnovno','Podaci'],['izgled','Izgled'],['ponuda','Ponuda'],['jelovnik','Jelovnik'],['vizitke','Vizitke'],['tokeni','Tokeni'],['kafic','Kafić']];
+var FT=[['pregled','Pregled'],['kafic','Kafić'],['jelovnik','Jelovnik'],['ponuda','Ponuda'],['tokeni','Tokeni'],['zahtjevi','Zahtjevi'],['osnovno','Podaci'],['izgled','Izgled'],['vizitke','Vizitke']];
 function vFirma(){
   var h='<div class="seg" style="margin-bottom:12px">';FT.forEach(function(t){h+='<button class="'+(S.ftab===t[0]?'on':'')+'" onclick="S.ftab=\''+t[0]+'\';vFirma()">'+t[1]+'</button>'});
   $('view').innerHTML=h+'</div><div id="fv"></div>';
+  var on=document.querySelector('#view .seg .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
   ({pregled:fPregled,zahtjevi:fZahtjevi,osnovno:fOsnovno,izgled:fIzgled,ponuda:fPonuda,jelovnik:fJelovnik,vizitke:fVizitke,tokeni:fTokeni,kafic:fKafic})[S.ftab]();
 }
 var RS=[['novo','Novo'],['u_radu','U radu'],['ceka_klijenta','Čeka klijenta'],['gotovo','Gotovo']];
@@ -374,6 +375,7 @@ function inp(id,lbl,v,ph,extra){return '<label for="'+id+'">'+lbl+'</label><inpu
 function fOsnovno(){var f=S.firm;
   $('fv').innerHTML='<div class="card">'+inp('fn','Naziv',f.name)+inp('fk','Kontakt osoba',f.contact_name)+inp('fc','Grad',f.city)+inp('fo','E-mail vlasnika',f.owner_email,'','type="email" inputmode="email"')+inp('fp','Telefon',f.phone,'','inputmode="tel"')+
   inp('fr','Link na Google recenziju',f.review_url,'https://g.page/r/…',' inputmode="url"')+
+  inp('fg','Google Place ID (za prikaz recenzija u portalu)',f.google_place_id,'npr. ChIJN1t_tDeuEmsRUsoyG83frY4')+'<p class="mut" style="margin:4px 0 0">Pronađi ga u Googleovom alatu „Place ID Finder”: upiši naziv lokala i kopiraj ID.</p>'+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--txt);margin-top:14px"><input type="checkbox" id="fpo"'+(f.portal?' checked':'')+'> Klijent ima pristup aplikaciji</label><p class="mut" style="margin:4px 0 0">Vlasnik se prijavljuje e-mailom upisanim gore i vidi samo svoje podatke, bez mogućnosti izmjena. Isključi za klijente koji imaju samo vizitke.</p>'+
   '<label>Status</label><select id="fs">'+['lead','pilot','aktivan','pauza','arhiva'].map(function(s){return '<option'+(f.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
   '<label>Bilješke (vidite samo vi)</label><textarea id="fnote">'+esc(f.notes||'')+'</textarea><div class="err" id="fe"></div><button class="btn w" style="margin-top:12px" onclick="saveBasic()">Spremi</button></div>'+
@@ -384,7 +386,8 @@ function fOsnovno(){var f=S.firm;
 async function saveBasic(){var e=$('fe'),r=val('fr'),o=val('fo');
   if(!val('fn')){e.textContent='Naziv je obavezan.';return}if(r&&!safeUrl(r)){e.textContent='Link mora počinjati s https://';return}
   if(o&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o)){e.textContent='E-mail nije ispravan.';return}
-  await upd({portal:$('fpo').checked,name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,status:$('fs').value,notes:val('fnote')||null})}
+  if(val('fg')&&!/^[A-Za-z0-9_-]{10,300}$/.test(val('fg'))){e.textContent='Place ID nije ispravan (samo slova, brojke, _ i -).';return}
+  await upd({portal:$('fpo').checked,name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,google_place_id:val('fg')||null,status:$('fs').value,notes:val('fnote')||null})}
 async function upd(patch){var x=await sb.from('firms').update(patch).eq('id',S.firm.id);if(x.error){toast('Greška: '+x.error.message);return false}
   await loadAll();toast('Spremljeno.');vFirma();return true}
 async function archiveFirm(on){var x=await sb.from('firms').update(on?{status:'arhiva',portal:false}:{status:'pauza'}).eq('id',S.firm.id);if(x.error){toast(x.error.message);return}

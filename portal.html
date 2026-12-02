@@ -10,18 +10,18 @@
 <meta name="apple-mobile-web-app-title" content="Moj lokal">
 <link rel="manifest" href="portal.webmanifest">
 <link rel="apple-touch-icon" href="portal-512.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261202b">
 </head>
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261202b"></script>
 <script>
 "use strict";
 /* ============ KLIJENTSKI PORTAL: lokal vidi stolove, narudzbe i pozive uzivo ============ */
 var P={list:[],i:0,tab:'uzivo',admin:false,live:null,ch:null,sel:null,known:{},closeAsk:null,timer:null};
-var PT=[['uzivo','Uživo','plan'],['narudzbe','Narudžbe','cart'],['stat','Statistika','home'],['ponuda','Ponuda','menu'],['zahtjevi','Zahtjevi','user']];
+var PT=[['uzivo','Uživo','plan'],['narudzbe','Narudžbe','cart'],['recenzije','Recenzije','star'],['stat','Statistika','home'],['zahtjevi','Zahtjevi','user']];
 var KIND={konobar:['Konobar',IC.bell],racun:['Račun',IC.bill],ciscenje:['Čišćenje',IC.broom]};
 var OST={novo:'Nova',potvrdeno:'Potvrđena',posluzeno:'Poslužena',otkazano:'Otkazana'};
 var RS=[['novo','Novo'],['u_radu','U radu'],['ceka_klijenta','Čeka klijenta'],['gotovo','Gotovo']];
@@ -63,7 +63,7 @@ function render(){var d=pf(),f=d.firm;
     '</div><main id="view"></main><nav class="tabs">';
   PT.forEach(function(t){h+='<button class="'+(P.tab===t[0]?'on':'')+'" onclick="P.tab=\''+t[0]+'\';render();window.scrollTo(0,0)">'+IC[t[2]]+t[1]+(t[0]==='narudzbe'?'<span id="nbadge"></span>':'')+'</button>'});
   root.innerHTML=h+'</nav><div id="psheet"></div>';
-  ({uzivo:vLive,narudzbe:vOrders,stat:vStat,ponuda:vPonuda,zahtjevi:vZahtjevi})[P.tab]()}
+  ({uzivo:vLive,narudzbe:vOrders,recenzije:vReviews,stat:vStat,ponuda:vPonuda,zahtjevi:vZahtjevi})[P.tab]()}
 
 /* ---------- uzivo podaci ---------- */
 async function loadLive(){var fid=pf().firm.id;
@@ -142,6 +142,29 @@ function drawOrders(){var L=P.live;if(!$('view'))return;badge();
   if(sv.length)h+='<details class="card"><summary style="cursor:pointer;font-weight:600">Posluženo na otvorenim stolovima ('+sv.length+')</summary>'+sv.map(function(o){return orderCard(o,true)}).join('')+'</details>';
   $('view').innerHTML=h}
 
+/* ---------- Google recenzije (pozitivne / negativne) ---------- */
+var RV={f:'sve'};
+function stars(n){n=Math.round(Number(n)||0);var h='';for(var i=1;i<=5;i++)h+='<span style="color:'+(i<=n?'#f59e0b':'#cbd5e1')+'">★</span>';return h}
+async function vReviews(){var f=pf().firm;$('view').innerHTML='<div class="card"><p class="mut">Učitavanje recenzija s Googlea…</p></div>';
+  var r=await sb.functions.invoke('reviews',{body:{firm_id:f.id}});var d=r.data||{};
+  if(r.error||d.error){var m=d.error==='nema_place_id'?'Vaš lokal još nije povezan s Google recenzijama. Javite nam i povezat ćemo ga.':d.error==='nema_kljuca'?'Prikaz Google recenzija uskoro se uključuje.':'Recenzije se trenutno ne mogu učitati. Pokušajte kasnije.';
+    $('view').innerHTML='<div class="card"><h2>Google recenzije</h2><p>'+m+'</p>'+(safeUrl(f.review_url)?'<a class="btn s w" style="text-align:center" href="'+esc(f.review_url)+'" rel="noopener">Otvori stranicu za recenziju</a>':'')+'</div>';return}
+  RV.d=d;drawReviews()}
+function drawReviews(){var d=RV.d,R=(d.reviews||[]).slice();
+  R.sort(function(a,b){var na=a.rating<=3?0:1,nb=b.rating<=3?0:1;return na-nb||String(b.time||'').localeCompare(String(a.time||''))});
+  var neg=R.filter(function(x){return x.rating<=3}),pos=R.filter(function(x){return x.rating>=4});
+  var L=RV.f==='neg'?neg:RV.f==='pos'?pos:R;
+  var h='<div class="kpis"><div class="kpi"><b>'+(d.rating?String(d.rating).replace('.',','):'–')+'</b><span>'+stars(d.rating)+'<br>Google ocjena</span></div><div class="kpi"><b>'+(d.count||0)+'</b><span>recenzija ukupno</span></div></div>';
+  if(neg.length)h+='<div class="alert" style="cursor:default">'+IC.bell+'<span>'+neg.length+' negativn'+(neg.length===1?'a recenzija':'e recenzije')+' – vrijedi odgovoriti i popraviti</span></div>';
+  h+='<div class="seg" id="rvf" style="margin-bottom:10px"><button data-v="sve"'+(RV.f==='sve'?' class="on"':'')+'>Sve ('+R.length+')</button><button data-v="neg"'+(RV.f==='neg'?' class="on"':'')+'>Negativne ('+neg.length+')</button><button data-v="pos"'+(RV.f==='pos'?' class="on"':'')+'>Pozitivne ('+pos.length+')</button></div>';
+  h+=L.length?L.map(function(x){var bad=x.rating<=3;
+    return '<div class="card" style="'+(bad?'border-color:#f87171;background:#fff5f5;box-shadow:0 0 0 3px rgba(248,113,113,.15)':'border-left:4px solid #16a34a')+'"><div class="row sp"><div><b>'+(x.author_uri&&safeUrl(x.author_uri)?'<a href="'+esc(x.author_uri)+'" rel="noopener" style="color:inherit">'+esc(x.author||'Gost')+'</a>':esc(x.author||'Gost'))+'</b><div class="mut">'+esc(x.when)+'</div></div><div style="font-size:18px">'+stars(x.rating)+'</div></div>'+
+      (x.text?'<p style="margin:8px 0 0;white-space:pre-line">'+esc(x.text)+'</p>':'<p class="mut" style="margin:8px 0 0">Bez teksta.</p>')+
+      (bad?'<div class="row" style="margin-top:10px"><span class="tag" style="background:#fee2e2;color:#991b1b">Treba odgovor</span>'+(safeUrl(x.uri)?'<a class="btn s" href="'+esc(x.uri)+'" rel="noopener">Odgovori na Googleu</a>':'')+'</div>':'')+'</div>'}).join(''):'<div class="card"><p class="mut">Nema recenzija u ovoj skupini.</p></div>';
+  h+='<p class="mut" style="text-align:center">Podaci: Google. Google ovdje prikazuje najviše 5 recenzija. Sve recenzije i odgovaranje: Google Business Profile'+(safeUrl(d.maps)?' · <a href="'+esc(d.maps)+'" rel="noopener">Otvori na Google kartama</a>':'')+'.</p>';
+  $('view').innerHTML=h;
+  $('rvf').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;RV.f=b.getAttribute('data-v');drawReviews()})}
+
 /* ---------- Statistika ---------- */
 async function vStat(){var d=pf();
   if(d.tokens===null){$('view').innerHTML='<div class="card"><p class="mut">Učitavanje…</p></div>';
@@ -155,6 +178,7 @@ async function vStat(){var d=pf();
     D.map(function(x){var p=Math.round(x.n/mx*100);return '<div title="'+esc(fmtDate(x.d))+': '+x.n+'" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:10px;color:var(--mut)">'+(x.n||'')+'</span><div style="width:100%;height:'+Math.max(p,2)+'%;background:linear-gradient(180deg,#14a3a6,#0f8b8d);border-radius:4px 4px 0 0"></div></div>'}).join('')+
     '</div><p class="mut">Dodir znači da je gost otvorio vašu stranicu.</p></div>'}
   var mt=Math.max.apply(null,T.map(function(t){return Number(t.taps_7d||0)}).concat([1]));
+  h+='<button class="btn s w" style="margin-bottom:12px" onclick="P.tab=\'ponuda\';render()">Pogledaj ponudu i jelovnik koji vide gosti</button>';
   h+='<div class="card"><h2>Po stolu / mjestu (7 dana)</h2>'+(T.length?T.map(function(t){var n=Number(t.taps_7d||0);return '<div style="margin:10px 0"><div class="row sp"><span>'+esc(t.place||t.id)+'</span><b>'+n+'</b></div><div style="height:8px;background:#eef1f5;border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.round(n/mt*100)+'%;background:#0f8b8d"></div></div></div>'}).join(''):'<p class="mut">Još nema tokena.</p>')+'</div>';
   $('view').innerHTML=h}
 
