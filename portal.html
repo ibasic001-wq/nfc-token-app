@@ -47,10 +47,10 @@ function showLogin(msg){
 async function logout(){await sb.auth.signOut();location.href=location.pathname}
 
 async function boot(){
-  var s=await sb.auth.getSession();if(!s.data.session)return showLogin();
-  var adm=await sb.rpc('is_admin');P.admin=!!adm.data;
+  splash();var session=await authReady();if(!session)return showLogin();
+  var adm=await rpc1('is_admin');if(adm.error){root.innerHTML='<div class="login"><div class="card"><h2>Nema veze</h2><p class="mut">Provjerite internet.</p><button class="btn w" onclick="boot()">Pokušaj ponovo</button></div></div>';return}P.admin=!!adm.data;
   if(P.admin){var f=await sb.from('firms').select('id,name,city,logo_url,review_url,ordering').order('name');P.list=(f.data||[]).map(function(x){return {firm:x,tokens:null,daily:null}})}
-  else{var ow=await sb.rpc('owner_overview');P.list=ow.data||[]}
+  else{var ow=await rpc1('owner_overview');P.list=ow.data||[]}
   if(!P.list.length){root.innerHTML='<div class="login"><div class="card"><h2>Nema pristupa</h2><p class="mut">Ovaj račun još nije povezan s lokalom. Javite nam e-mail kojim ste se prijavili. Pristup vrijedi nakon potvrde e-maila.</p><button class="btn s w" onclick="logout()">Odjava</button></div></div>';return}
   P.i=0;try{var keep=Number(localStorage.getItem('portalFirm')||0);if(keep>0&&keep<P.list.length)P.i=keep}catch(e){}
   document.addEventListener('pointerdown',beepOn,{once:true});

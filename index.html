@@ -175,9 +175,9 @@ function gEnd(){$('gsheet').innerHTML='<div class="gt-sheet-bg" onclick="closeSh
 
 /* =================== AKTIVACIJA TOKENA DODIROM =================== */
 async function showActivate(id,d){
-  var s=await sb.auth.getSession();
+  var s={data:{session:await authReady()}};
   if(!s.data.session){return showLogin('Prijavi se kao administrator da spojiš token '+id+'.',function(){showActivate(id,d)})}
-  var adm=await sb.rpc('is_admin');
+  var adm=await rpc1('is_admin');
   if(!adm.data){root.innerHTML='<div class="login"><div class="card"><h2>Token '+esc(id)+' nije aktiviran</h2><p class="mut">Ovaj račun nema administratorska prava.</p></div></div>';return}
   var fr=await sb.from('firms').select('id,name,city').order('name');
   var cur=await sb.from('tokens').select('*').eq('id',id).maybeSingle();
@@ -250,10 +250,11 @@ var S={tab:'pregled',firms:[],tokens:[],stats:{},reqs:[],firm:null,ftab:'pregled
 var TABS=[['pregled','Pregled','home'],['firme','Klijenti','shop'],['tokeni','Tokeni','nfc'],['postavke','Postavke','cog']];
 async function boot(){
   if(Q.get('t')){return showGuest(Q.get('t'))}
-  var s=await sb.auth.getSession();if(!s.data.session)return showLogin();
-  var adm=await sb.rpc('is_admin');
+  splash();var session=await authReady();if(!session)return showLogin();
+  var adm=await rpc1('is_admin');
+  if(adm.error){root.innerHTML='<div class="login"><div class="card"><h2>Nema veze</h2><p class="mut">Provjeri internet i pokušaj ponovo.</p><button class="btn w" onclick="boot()">Pokušaj ponovo</button></div></div>';return}
   if(adm.data){await loadAll();render();return}
-  var ow=await sb.rpc('owner_overview');
+  var ow=await rpc1('owner_overview');
   if(ow.data&&ow.data.length){location.replace('portal.html');return}
   root.innerHTML='<div class="login"><div class="card"><h2>Nema pristupa</h2><p class="mut">Ovaj račun još nije povezan ni s jednom firmom. Ako ste naš klijent, javite nam e-mail kojim ste se prijavili. Pristup vrijedi nakon potvrde e-maila.</p><button class="btn s w" onclick="logout()">Odjava</button></div></div>';
 }

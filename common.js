@@ -229,3 +229,16 @@ function beep() {
   } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
 }
+
+/* ===== prijava: pricekaj da Supabase procita sesiju (i povratak s Google prijave), bez treptanja i osvjezavanja ===== */
+var AUTH={session:undefined,waiters:[]};
+sb.auth.onAuthStateChange(function(ev,session){
+  if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='SIGNED_OUT'){var first=AUTH.session===undefined;AUTH.session=session||null;
+    if(first||ev==='SIGNED_IN'){var w=AUTH.waiters;AUTH.waiters=[];w.forEach(function(f){f(AUTH.session)})}}
+  if(/access_token|refresh_token|[?&]code=/.test(location.hash+location.search)&&session){try{var q=new URLSearchParams(location.search);q.delete('code');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}
+});
+function authReady(){if(AUTH.session!==undefined)return Promise.resolve(AUTH.session);
+  return new Promise(function(res){AUTH.waiters.push(res);setTimeout(function(){if(AUTH.session===undefined)sb.auth.getSession().then(function(r){AUTH.session=r.data.session||null;res(AUTH.session)})},4000)})}
+/* RPC s jednim ponovnim pokusajem (spora mreza) */
+async function rpc1(name,args){var r=await sb.rpc(name,args||{});if(r.error){await new Promise(function(z){setTimeout(z,700)});r=await sb.rpc(name,args||{})}return r}
+function splash(t){root.innerHTML='<div class="login"><div style="color:#fff;text-align:center"><div class="logo-mark" style="margin:0 auto 12px">'+IC.nfc+'</div><div style="opacity:.8">'+esc(t||'Učitavanje…')+'</div></div></div>'}
