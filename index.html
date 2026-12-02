@@ -500,8 +500,9 @@ function copyLink(id){var l=TOKEN_BASE+id;if(navigator.clipboard){navigator.clip
 
 /* ---- virtualni kafic ---- */
 var K={tables:[],sel:null,del:false};
-var SHAPES=[['round','Okrugli'],['square','Kvadratni'],['rect','Dugi']];
-function shapeSeg(id,cur){return '<div class="seg" id="'+id+'" style="flex:1">'+SHAPES.map(function(s){return '<button type="button" data-v="'+s[0]+'"'+(cur===s[0]?' class="on"':'')+'>'+s[1]+'</button>'}).join('')+'</div>'}
+var SHAPES=[['round','Okrugli'],['square','Kvadratni'],['rect','Dugi'],['bar','Šank'],['plant','Biljka'],['door','Ulaz']];
+var DLABEL={bar:'Šank',plant:'Biljka',door:'Ulaz'};
+function shapeSeg(id,cur){return '<div class="seg" id="'+id+'" style="flex:1 1 100%">'+SHAPES.map(function(s){return '<button type="button" data-v="'+s[0]+'"'+(cur===s[0]?' class="on"':'')+'>'+s[1]+'</button>'}).join('')+'</div>'}
 function tokStatus(T){var st={};T.forEach(function(t){if(t.table_id){var c=st[t.table_id]=st[t.table_id]||{cls:'has',n:0};c.n++;c.badge=c.n+' token'}});return st}
 async function fKafic(){var f=S.firm;
   var x=await sb.from('dining_tables').select('*').eq('firm_id',f.id).order('created_at');K.tables=x.data||[];
@@ -509,27 +510,30 @@ async function fKafic(){var f=S.firm;
   var T=S.tokens.filter(function(t){return t.firm_id===f.id});
   var h='<div class="card"><div class="row sp" style="flex-wrap:nowrap"><div><b>Narudžbe sa stola</b><div class="mut">Gost naručuje, zove konobara, traži račun i čišćenje stola. Klijent sve vidi u svom portalu.</div></div><label class="sw"><input type="checkbox"'+(f.ordering?' checked':'')+' onchange="upd({ordering:this.checked})"><span></span></label></div></div>';
   h+='<div class="card"><h2>Tlocrt lokala</h2><p class="mut">Povuci stol na njegovo mjesto. Dodirni stol za uređivanje i spajanje tokena.</p>'+planHTML(K.tables,{edit:true,sel:K.sel,id:'kplan',status:tokStatus(T),empty:'Dodaj prvi stol ispod.'})+
-    '<div class="row" style="margin-top:10px"><input id="kl" placeholder="Naziv, npr. Stol '+(K.tables.length+1)+'" style="flex:2;min-width:140px"><input id="kz" placeholder="Zona, npr. Terasa" style="flex:1;min-width:110px"></div>'+
-    '<div class="row" style="margin-top:8px">'+shapeSeg('ksh','round')+'<button class="btn" onclick="addTable()">+ Stol</button></div></div><div id="ksel"></div>';
+    '<h2 style="margin-top:14px">Dodaj na tlocrt</h2><div class="row">'+shapeSeg('ksh','round')+'</div>'+
+    '<div class="row" style="margin-top:8px"><input id="kl" placeholder="Naziv, npr. Stol '+(nTables()+1)+'" style="flex:2;min-width:130px"><input id="ks" type="number" min="1" max="12" inputmode="numeric" placeholder="Mjesta" style="flex:1;min-width:80px"><input id="kz" placeholder="Zona" style="flex:1;min-width:90px"><button class="btn" onclick="addTable()">+ Dodaj</button></div>'+
+    '<p class="mut">Šank, biljke i ulaz su samo uređenje (bez tokena), da tlocrt izgleda kao pravi lokal.</p></div><div id="ksel"></div>';
   $('fv').innerHTML=h;segBind('ksh',function(){});
   planDrag('kplan',function(id){K.sel=id;K.del=false;fKafic()},moveTable);
   if(K.sel)drawSel(T)}
 function drawSel(T){var t=K.tables.filter(function(x){return x.id===K.sel})[0];if(!t)return;
   var on=T.filter(function(k){return k.table_id===t.id}),free=T.filter(function(k){return k.table_id!==t.id});
   var h='<div class="card" style="border-color:#0f8b8d"><div class="row sp"><h2 style="margin:0">'+esc(t.label)+'</h2><button class="btn s" onclick="K.sel=null;fKafic()">Zatvori</button></div>'+
-   '<div class="row" style="margin-top:10px"><input id="el" value="'+esc(t.label)+'" style="flex:2;min-width:140px"><input id="ez" value="'+esc(t.zone||'')+'" placeholder="Zona" style="flex:1;min-width:110px"></div>'+
+   '<div class="row" style="margin-top:10px"><input id="el" value="'+esc(t.label)+'" style="flex:2;min-width:130px">'+(isDecor(t)?'':'<input id="es" type="number" min="1" max="12" inputmode="numeric" value="'+(t.seats||'')+'" placeholder="Mjesta" style="flex:1;min-width:80px">')+'<input id="ez" value="'+esc(t.zone||'')+'" placeholder="Zona" style="flex:1;min-width:90px"></div>'+
    '<div class="row" style="margin-top:8px">'+shapeSeg('esh',t.shape)+'<button class="btn" onclick="saveTable()">Spremi</button></div>'+
-   '<label>Tokeni na ovom stolu</label>'+(on.length?'<div class="list">'+on.map(function(k){var s=S.stats[k.id]||{};return '<div class="it"><div><b>'+esc(k.id)+'</b><span class="mut">'+esc(modeName(k.mode))+' · '+(s.taps_7d||0)+' dodira / 7 dana</span></div><button class="btn d" onclick="tokTable(\''+k.id+'\',null)">Makni</button></div>'}).join('')+'</div>':'<p class="mut">Nema tokena. Spoji ga ovdje ili dodirom tokena (Spoji token).</p>')+
-   (free.length?'<div class="row" style="margin-top:8px"><select id="etok" style="flex:1"><option value="">Token ove firme…</option>'+free.map(function(k){var tb=K.tables.filter(function(x){return x.id===k.table_id})[0];return '<option value="'+k.id+'">'+esc(k.id)+(tb?' · sada '+esc(tb.label):k.place?' · '+esc(k.place):'')+'</option>'}).join('')+'</select><button class="btn" onclick="tokTable($(\'etok\').value,K.sel)">Spoji</button></div>':'')+
+   (isDecor(t)?'':'<label>Tokeni na ovom stolu</label>'+(on.length?'<div class="list">'+on.map(function(k){var s=S.stats[k.id]||{};return '<div class="it"><div><b>'+esc(k.id)+'</b><span class="mut">'+esc(modeName(k.mode))+' · '+(s.taps_7d||0)+' dodira / 7 dana</span></div><button class="btn d" onclick="tokTable(\''+k.id+'\',null)">Makni</button></div>'}).join('')+'</div>':'<p class="mut">Nema tokena. Spoji ga ovdje ili dodirom tokena (Spoji token).</p>')+
+   (free.length?'<div class="row" style="margin-top:8px"><select id="etok" style="flex:1"><option value="">Token ove firme…</option>'+free.map(function(k){var tb=K.tables.filter(function(x){return x.id===k.table_id})[0];return '<option value="'+k.id+'">'+esc(k.id)+(tb?' · sada '+esc(tb.label):k.place?' · '+esc(k.place):'')+'</option>'}).join('')+'</select><button class="btn" onclick="tokTable($(\'etok\').value,K.sel)">Spoji</button></div>':''))+
    '<button class="btn d w" style="margin-top:14px" onclick="delTable()">'+(K.del?'Dodirni ponovno za brisanje':'Obriši stol')+'</button></div>';
   $('ksel').innerHTML=h;segBind('esh',function(){})}
-async function addTable(){var n=K.tables.length,l=val('kl')||('Stol '+(n+1));
-  var x=await sb.from('dining_tables').insert({firm_id:S.firm.id,label:l.slice(0,30),zone:val('kz')||null,shape:segVal('ksh')||'round',x:12+(n%5)*19,y:16+(Math.floor(n/5)%5)*17}).select('id').single();
+function nTables(){return K.tables.filter(function(t){return !isDecor(t)}).length}
+async function addTable(){var sh=segVal('ksh')||'round',dec=!!DECOR[sh],n=nTables(),l=val('kl')||(dec?DLABEL[sh]:'Stol '+(n+1)),se=parseInt(val('ks'),10);
+  var x=await sb.from('dining_tables').insert({firm_id:S.firm.id,label:l.slice(0,30),zone:val('kz')||null,shape:sh,seats:dec?null:(se>0&&se<=12?se:(sh==='rect'?6:4)),x:dec?50:14+(n%5)*18,y:dec?12:30+(Math.floor(n/5)%4)*18}).select('id').single();
   if(x.error){toast(x.error.message);return}K.sel=x.data.id;toast('Stol dodan. Povuci ga na mjesto.');fKafic()}
 async function moveTable(id,x,y){var t=K.tables.filter(function(v){return v.id===id})[0];if(t){t.x=x;t.y=y}
   var r=await sb.from('dining_tables').update({x:x,y:y}).eq('id',id);if(r.error)toast(r.error.message)}
 async function saveTable(){var l=val('el');if(!l){toast('Upiši naziv stola.');return}
-  var r=await sb.from('dining_tables').update({label:l.slice(0,30),zone:val('ez')||null,shape:segVal('esh')||'round'}).eq('id',K.sel);if(r.error){toast(r.error.message);return}
+  var sh=segVal('esh')||'round',se=parseInt(val('es'),10),up={label:l.slice(0,30),zone:val('ez')||null,shape:sh};if(!DECOR[sh])up.seats=se>0&&se<=12?se:null;
+  var r=await sb.from('dining_tables').update(up).eq('id',K.sel);if(r.error){toast(r.error.message);return}
   await sb.from('tokens').update({place:l.slice(0,30)}).eq('table_id',K.sel);await loadAll();toast('Spremljeno.');fKafic()}
 async function tokTable(tok,tid){if(!tok){toast('Odaberi token.');return}
   var t=K.tables.filter(function(v){return v.id===tid})[0];

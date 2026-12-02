@@ -128,7 +128,69 @@ var IC = {
 };
 
 /* ===== tlocrt (virtualni kafic) =====
-   tables: [{id,label,shape,x,y,zone}]  opt: {sel, status:{id:{cls,badge}}, tap:'imeFunkcije', edit:true} */
+   tables: [{id,label,shape,x,y,seats}]  opt: {sel, status:{id:{cls,badge}}, tap:'imeFunkcije', edit:true}
+   shape: round/square/rect = stol; bar/plant/door = uredenje (sank, biljka, ulaz) */
+var DECOR = { bar: 1, plant: 1, door: 1 };
+function isDecor(t) {
+  return !!DECOR[t.shape];
+}
+function chairsHTML(shape, n) {
+  var h = "",
+    i;
+  n = Math.max(1, Math.min(12, n || (shape === "rect" ? 6 : 4)));
+  if (shape === "round") {
+    for (i = 0; i < n; i++) {
+      var a = (i / n) * 2 * Math.PI - Math.PI / 2;
+      h +=
+        '<span class="ch" style="left:' +
+        (50 + 64 * Math.cos(a)).toFixed(1) +
+        "%;top:" +
+        (50 + 64 * Math.sin(a)).toFixed(1) +
+        "%;transform:translate(-50%,-50%) rotate(" +
+        ((a * 180) / Math.PI + 90).toFixed(0) +
+        'deg)"></span>';
+    }
+    return h;
+  }
+  var sides =
+    shape === "rect"
+      ? [
+          Math.ceil((n - (n >= 6 ? 2 : 0)) / 2),
+          Math.floor((n - (n >= 6 ? 2 : 0)) / 2),
+          n >= 6 ? 1 : 0,
+          n >= 6 ? 1 : 0,
+        ]
+      : [0, 0, 0, 0];
+  if (shape !== "rect") for (i = 0; i < n; i++) sides[[0, 1, 2, 3][i % 4]]++;
+  [
+    [0, "top", -14, 0],
+    [1, "bottom", 114, 180],
+    [2, "left", -14, 270],
+    [3, "right", 114, 90],
+  ].forEach(function (sd) {
+    var k = sides[sd[0]];
+    for (var j = 0; j < k; j++) {
+      var p = (((j + 1) / (k + 1)) * 100).toFixed(1);
+      h +=
+        sd[0] < 2
+          ? '<span class="ch" style="left:' +
+            p +
+            "%;top:" +
+            sd[2] +
+            "%;transform:translate(-50%,-50%) rotate(" +
+            sd[3] +
+            'deg)"></span>'
+          : '<span class="ch" style="top:' +
+            p +
+            "%;left:" +
+            sd[2] +
+            "%;transform:translate(-50%,-50%) rotate(" +
+            sd[3] +
+            'deg)"></span>';
+    }
+  });
+  return h;
+}
 function planHTML(tables, opt) {
   opt = opt || {};
   var st = opt.status || {};
@@ -137,33 +199,54 @@ function planHTML(tables, opt) {
     (opt.edit ? " edit" : "") +
     '" id="' +
     (opt.id || "plan") +
-    '">';
+    '"><div class="plan-floor"></div>';
   if (!tables.length)
     h +=
       '<div class="plan-empty">' +
       (opt.empty || "Još nema stolova.") +
       "</div>";
   tables.forEach(function (t) {
-    var s = st[t.id] || {};
+    var s = st[t.id] || {},
+      dec = isDecor(t),
+      tap = opt.tap && !opt.edit && !dec;
+    var pos = "left:" + Number(t.x) + "%;top:" + Number(t.y) + "%";
+    if (dec) {
+      h +=
+        '<div class="pd pd-' +
+        esc(t.shape) +
+        (opt.sel === t.id ? " sel" : "") +
+        '" data-id="' +
+        t.id +
+        '" style="' +
+        pos +
+        '">' +
+        (t.shape === "bar"
+          ? "<b>" + esc(t.label || "Šank") + "</b>"
+          : t.shape === "door"
+            ? "<b>" + esc(t.label || "Ulaz") + "</b>"
+            : "<i></i><i></i><i></i>") +
+        "</div>";
+      return;
+    }
     h +=
       '<button type="button" class="pt sh-' +
       esc(t.shape || "round") +
-      (s.cls ? " " + s.cls : "") +
+      (s.cls ? " st-" + s.cls : "") +
       (opt.sel === t.id ? " sel" : "") +
       '" data-id="' +
       t.id +
-      '" style="left:' +
-      Number(t.x) +
-      "%;top:" +
-      Number(t.y) +
-      '%"' +
-      (opt.tap && !opt.edit
-        ? ' onclick="' + opt.tap + "('" + t.id + "')\""
-        : "") +
-      "><b>" +
+      '" style="' +
+      pos +
+      '"' +
+      (tap ? ' onclick="' + opt.tap + "('" + t.id + "')\"" : "") +
+      ">" +
+      chairsHTML(t.shape || "round", t.seats) +
+      '<span class="tt"><b>' +
       esc(t.label) +
       "</b>" +
-      (s.badge ? "<small>" + s.badge + "</small>" : "") +
+      (t.seats ? "<i>" + t.seats + " mj.</i>" : "") +
+      "</span>" +
+      (s.badge ? '<span class="bd">' + s.badge + "</span>" : "") +
       "</button>";
   });
   return h + "</div>";
@@ -174,8 +257,8 @@ function planDrag(id, onTap, onMove) {
   if (!P) return;
   var drag = null;
   P.addEventListener("pointerdown", function (e) {
-    var b = e.target.closest(".pt");
-    if (!b) return;
+    var b = e.target.closest(".pt,.pd");
+    if (!b || !P.classList.contains("edit")) return;
     e.preventDefault();
     var r = P.getBoundingClientRect();
     drag = {

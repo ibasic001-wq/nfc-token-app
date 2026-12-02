@@ -103,7 +103,7 @@ function drawLive(){var L=P.live;if(!$('view'))return;badge();
   var h='';
   L.calls.forEach(function(c){var k=KIND[c.kind]||['Poziv',IC.bell];h+='<button class="alert" onclick="openTable(\''+(c.table_id||'')+'\')">'+k[1]+'<span>'+esc(tLabel(c.table_id,c.token_id))+' · '+k[0]+'</span><small>'+ago(c.created_at)+'</small></button>'});
   L.orders.filter(function(o){return o.status==='novo'}).forEach(function(o){var n=(o.order_items||[]).reduce(function(a,i){return a+i.qty},0);h+='<button class="alert o" onclick="openTable(\''+o.table_id+'\')">'+IC.cart+'<span>'+esc(tLabel(o.table_id))+' · nova narudžba ('+n+' kom)</span><small>'+ago(o.created_at)+'</small></button>'});
-  h+='<div class="card"><div class="row sp"><h2 style="margin:0">Lokal uživo</h2><span class="mut">'+L.sessions.length+' / '+L.tables.length+' stolova zauzeto</span></div><div style="margin-top:10px">'+
+  h+='<div class="card"><div class="row sp"><h2 style="margin:0">Lokal uživo</h2><span class="mut">'+L.sessions.length+' / '+L.tables.filter(function(t){return !isDecor(t)}).length+' stolova zauzeto</span></div><div style="margin-top:10px">'+
     planHTML(L.tables,{status:liveStatus(),tap:'openTable',id:'lplan',empty:'Stolovi još nisu postavljeni.'})+'</div>'+
     '<div class="legend"><span><i></i>slobodan</span><span><i class="l-open"></i>zauzet</span><span><i class="l-ord"></i>nova narudžba</span><span><i class="l-call"></i>zove</span></div></div>';
   if(!L.calls.length&&!L.orders.some(function(o){return o.status==='novo'}))h+='<p class="mut" style="text-align:center">Nema novih poziva. Zvuk javlja nove pozive dok je ova stranica otvorena.</p>';
