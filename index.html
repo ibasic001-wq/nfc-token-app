@@ -294,7 +294,7 @@ function vPregled(){
 function vFirme(){
   if(S.firm)return vFirma();
   $('view').innerHTML='<div class="row" style="margin-bottom:12px"><input id="cq" type="search" placeholder="Traži po imenu, firmi ili gradu" value="'+esc(S.q)+'" style="flex:1" autocomplete="off"><button class="btn" onclick="newFirm()" aria-label="Novi klijent">+</button></div>'+
-  '<div class="seg" id="srt" style="margin-bottom:8px"><button type="button" data-v="az" class="'+(S.sort!=='new'?'on':'')+'">A–Ž</button><button type="button" data-v="new" class="'+(S.sort==='new'?'on':'')+'">Najnoviji</button><button type="button" data-v="req" class="'+(S.sort==='req'?'on':'')+'">Sa zahtjevima</button></div>'+
+  '<div class="seg" id="srt" style="margin-bottom:8px"><button type="button" data-v="az" class="'+(S.sort!=='new'?'on':'')+'">A–Ž</button><button type="button" data-v="new" class="'+(S.sort==='new'?'on':'')+'">Najnoviji</button><button type="button" data-v="req" class="'+(S.sort==='req'?'on':'')+'">Sa zahtjevima</button><button type="button" data-v="arh" class="'+(S.sort==='arh'?'on':'')+'">Arhiva</button></div>'+
   '<div class="az" id="az"></div><div id="cl"></div>';
   segBind('srt',function(v){S.sort=v;S.letter='';drawClients()});
   $('cq').addEventListener('input',function(){S.q=this.value;drawClients()});drawClients();
@@ -303,6 +303,7 @@ function openReqs(f){return S.reqs.filter(function(r){return r.firm_id===f.id&&r
 function letterOf(f){return (norm(f.name).charAt(0)||'#').toUpperCase()}
 function drawClients(){
   var q=norm(S.q).trim(),L=S.firms.filter(function(f){return !q||norm([f.name,f.contact_name,f.city,f.owner_email,f.phone].join(' ')).indexOf(q)>=0});
+  L=L.filter(function(f){return S.sort==='arh'?f.status==='arhiva':f.status!=='arhiva'});
   if(S.sort==='req')L=L.filter(function(f){return openReqs(f)>0});
   var used={};L.forEach(function(f){used[letterOf(f)]=1});
   $('az').innerHTML=S.sort==='new'||!L.length?'':Object.keys(used).sort().map(function(l){return '<button type="button" class="'+(S.letter===l?'on':'')+'" onclick="S.letter=S.letter===\''+l+'\'?\'\':\''+l+'\';drawClients()">'+l+'</button>'}).join('');
@@ -310,7 +311,7 @@ function drawClients(){
   if(S.sort==='new')L.sort(function(a,b){return String(b.created_at||'').localeCompare(String(a.created_at||''))});
   else L.sort(function(a,b){return norm(a.name).localeCompare(norm(b.name))});
   if(!S.firms.length){$('cl').innerHTML='<div class="card"><p class="mut">Još nema klijenata. Dodaj prvog gumbom +.</p></div>';return}
-  if(!L.length){$('cl').innerHTML='<div class="card"><p class="mut">Nema rezultata za „'+esc(S.q)+'“.</p></div>';return}
+  if(!L.length){$('cl').innerHTML='<div class="card"><p class="mut">'+(S.sort==='arh'?'Arhiva je prazna.':'Nema rezultata za „'+esc(S.q)+'“.')+'</p></div>';return}
   var h='',letter='';
   L.forEach(function(f){var l=S.sort==='new'?'Najnoviji':letterOf(f);
     if(l!==letter){if(letter)h+='</div></div>';letter=l;h+='<div class="mut" style="font-weight:600;margin:10px 4px 4px">'+esc(l)+'</div><div class="card" style="padding:4px 14px"><div class="list">'}
@@ -374,9 +375,11 @@ function fOsnovno(){var f=S.firm;
   $('fv').innerHTML='<div class="card">'+inp('fn','Naziv',f.name)+inp('fk','Kontakt osoba',f.contact_name)+inp('fc','Grad',f.city)+inp('fo','E-mail vlasnika',f.owner_email,'','type="email" inputmode="email"')+inp('fp','Telefon',f.phone,'','inputmode="tel"')+
   inp('fr','Link na Google recenziju',f.review_url,'https://g.page/r/…',' inputmode="url"')+
   '<label style="display:flex;gap:8px;align-items:center;color:var(--txt);margin-top:14px"><input type="checkbox" id="fpo"'+(f.portal?' checked':'')+'> Klijent ima pristup aplikaciji</label><p class="mut" style="margin:4px 0 0">Vlasnik se prijavljuje e-mailom upisanim gore i vidi samo svoje podatke, bez mogućnosti izmjena. Isključi za klijente koji imaju samo vizitke.</p>'+
-  '<label>Status</label><select id="fs">'+['lead','pilot','aktivan','pauza'].map(function(s){return '<option'+(f.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
+  '<label>Status</label><select id="fs">'+['lead','pilot','aktivan','pauza','arhiva'].map(function(s){return '<option'+(f.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
   '<label>Bilješke (vidite samo vi)</label><textarea id="fnote">'+esc(f.notes||'')+'</textarea><div class="err" id="fe"></div><button class="btn w" style="margin-top:12px" onclick="saveBasic()">Spremi</button></div>'+
-  '<button class="btn d w" onclick="delFirm()">Obriši firmu</button>';
+  '<div class="card"><h2>Sigurnosna kopija</h2><p class="mut">Preuzmi datoteku sa svim podacima ove firme (podaci, izgled, tokeni, stolovi, jelovnik, ponude, vizitke, zahtjevi).</p><button class="btn s w" onclick="exportFirm(S.firm.id)">Izvezi podatke firme</button></div>'+
+  (f.status==='arhiva'?'<div class="note w">Firma je u arhivi: klijent nema pristup portalu, a tokeni i dalje rade.</div><button class="btn w" onclick="archiveFirm(false)">Vrati iz arhive</button><button class="btn d w" style="margin-top:8px" onclick="delFirm()">Obriši trajno</button>':
+   '<button class="btn d w" onclick="archiveFirm(true)">Arhiviraj firmu</button><p class="mut" style="text-align:center">Arhiviranje ništa ne briše. Firma nestaje s popisa (vidi se pod Arhiva), a klijent gubi pristup portalu.</p>');
 }
 async function saveBasic(){var e=$('fe'),r=val('fr'),o=val('fo');
   if(!val('fn')){e.textContent='Naziv je obavezan.';return}if(r&&!safeUrl(r)){e.textContent='Link mora počinjati s https://';return}
@@ -384,7 +387,16 @@ async function saveBasic(){var e=$('fe'),r=val('fr'),o=val('fo');
   await upd({portal:$('fpo').checked,name:val('fn'),contact_name:val('fk')||null,city:val('fc')||null,owner_email:o||null,phone:val('fp')||null,review_url:r||null,status:$('fs').value,notes:val('fnote')||null})}
 async function upd(patch){var x=await sb.from('firms').update(patch).eq('id',S.firm.id);if(x.error){toast('Greška: '+x.error.message);return false}
   await loadAll();toast('Spremljeno.');vFirma();return true}
-async function delFirm(){if(!window.__confirmDel){window.__confirmDel=true;toast('Pritisni još jednom za brisanje. Tokeni ostaju, ali se odspajaju.');setTimeout(function(){window.__confirmDel=false},4000);return}
+async function archiveFirm(on){var x=await sb.from('firms').update(on?{status:'arhiva',portal:false}:{status:'pauza'}).eq('id',S.firm.id);if(x.error){toast(x.error.message);return}
+  if(on){S.firm=null;await loadAll();render();toast('Firma arhivirana. Nalazi se pod Klijenti → Arhiva.')}else{await loadAll();vFirma();toast('Firma vraćena (status pauza). Pristup portalu uključi u Podacima.')}}
+async function fetchFirmData(fid){var T=['tokens','dining_tables','menu_items','offers','vcards','requests'],out={};
+  var f=await sb.from('firms').select('*').eq('id',fid).single();if(f.error)throw f.error;out.firm=f.data;
+  var r=await Promise.all(T.map(function(t){return sb.from(t).select('*').eq('firm_id',fid)}));r.forEach(function(x,i){if(x.error)throw x.error;out[T[i]]=x.data||[]});return out}
+function download(name,obj){var b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function slug(t){return norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'firma'}
+async function exportFirm(fid){try{var d=await fetchFirmData(fid);d.exported_at=new Date().toISOString();d.app='TapAdmin';download(slug(d.firm.name)+'-'+d.exported_at.slice(0,10)+'.json',d);toast('Podaci preuzeti.')}catch(e){toast('Izvoz nije uspio: '+(e.message||e))}}
+async function exportAll(){try{var all=[];for(var i=0;i<S.firms.length;i++)all.push(await fetchFirmData(S.firms[i].id));download('tapadmin-sve-firme-'+new Date().toISOString().slice(0,10)+'.json',{exported_at:new Date().toISOString(),firms:all});toast('Preuzeto: '+all.length+' firmi.')}catch(e){toast('Izvoz nije uspio: '+(e.message||e))}}
+async function delFirm(){if(!window.__confirmDel){window.__confirmDel=true;toast('Trajno brisanje: briše i jelovnik, stolove i narudžbe. Pritisni još jednom.');setTimeout(function(){window.__confirmDel=false},4000);return}
   window.__confirmDel=false;var x=await sb.from('firms').delete().eq('id',S.firm.id);if(x.error){toast(x.error.message);return}S.firm=null;await loadAll();render();toast('Firma obrisana.')}
 
 /* izgled s pregledom uzivo */
@@ -559,6 +571,7 @@ async function vPostavke(){var u=(await sb.auth.getUser()).data.user;var ps=awai
   $('view').innerHTML='<div class="card"><h2>Račun</h2><p>'+esc(u?u.email:'')+'</p><button class="btn s" onclick="logout()">Odjava</button></div>'+
   '<div class="card"><h2>Adresa javne stranice</h2><p class="mut">Adresa na kojoj je ova aplikacija objavljena. Na nju server šalje goste za ponudu, jelovnik i vizitku.</p><input id="pu" value="'+esc(ps.data?ps.data.value:'')+'" placeholder="https://…" inputmode="url"><div class="err" id="pe"></div><button class="btn w" style="margin-top:10px" onclick="savePU()">Spremi</button></div>'+
   '<div class="card"><h2>Kako spojiti novi token</h2><ol style="padding-left:18px;margin:0"><li>Tokeni → Pripremi → upiši link na token u NFC Tools.</li><li>U lokalu dodirni token iPhoneom.</li><li>Otvori se „Spoji token“: odaberi firmu, mjesto i prikaz.</li><li>Provjeri dodirom drugog mobitela.</li><li>Kad je sve konačno, u NFC Tools postavi lozinku na token.</li></ol><p class="mut">Prvi put se u Safariju trebaš prijaviti jer je odvojen od aplikacije na početnom zaslonu.</p></div>'+
+  '<div class="card"><h2>Sigurnosna kopija svih firmi</h2><p class="mut">Preporuka: jednom tjedno preuzmi i spremi na računalo ili Google Drive.</p><button class="btn s w" onclick="exportAll()">Izvezi sve firme</button></div>'+
   '<div class="card"><h2>Portal za klijente</h2><p class="mut">Klijent i osoblje otvaraju portal.html (vide samo svoj lokal: stolove uživo, narudžbe, pozive, statistiku). Ti ga možeš otvoriti za bilo koju firmu.</p><a class="btn s w" style="text-align:center" href="portal.html">Otvori portal</a></div>'+
   '<div class="card"><h2>Instalacija na iPhone</h2><p class="mut">U Safariju: Dijeli → Dodaj na početni zaslon.</p></div>'}
 async function savePU(){var v=val('pu'),e=$('pe');if(v&&!safeUrl(v)){e.textContent='Adresa mora počinjati s https://';return}

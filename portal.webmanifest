@@ -1,0 +1,1 @@
+{"id":"moj-lokal","name":"Moj lokal","short_name":"Moj lokal","description":"Stolovi, narudžbe i pozivi gostiju uživo","start_url":"./portal.html","scope":"./","display":"standalone","orientation":"any","background_color":"#0e1626","theme_color":"#0e1626","icons":[{"src":"portal-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

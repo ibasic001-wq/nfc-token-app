@@ -1,1 +1,1 @@
-{"name":"TapAdmin","short_name":"TapAdmin","start_url":"./","scope":"./","display":"standalone","background_color":"#0e1a33","theme_color":"#0e1a33","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"id":"tapadmin","name":"TapAdmin","short_name":"TapAdmin","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#0e1a33","theme_color":"#0e1a33","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
