@@ -338,7 +338,7 @@ function showLogin(msg,after){
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='Upiši ispravan e-mail.';return}
     if(pw.length<8){e.textContent='Lozinka mora imati barem 8 znakova.';return}
     var r=signup?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
-    if(r.error){e.textContent=signup?'Registracija nije uspjela: '+r.error.message:'Prijava nije uspjela. Provjeri e-mail i lozinku.';return}
+    if(r.error){e.textContent=signup?'Registracija nije uspjela: '+r.error.message:(/not confirmed/i.test(r.error.message)?'E-mail još nije potvrđen. Otvori poruku od Supabasea (provjeri i neželjenu poštu).':'Prijava nije uspjela. Provjeri e-mail i lozinku.');return}
     if(signup&&!r.data.session){e.style.color='var(--ok)';e.textContent='Račun napravljen. Potvrdi e-mail (poruka u sandučiću), pa se prijavi.';return}
     (after||boot)()}
   Array.prototype.forEach.call(document.querySelectorAll('.oa'),function(b){b.onclick=async function(){var e=$('lerr');e.style.color='';e.textContent='';
